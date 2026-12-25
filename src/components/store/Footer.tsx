@@ -51,7 +51,7 @@ const FooterAccordion = ({ title, children }: { title: string; children: React.R
   );
 };
 
-const Footer = () => {
+const Footer = ({ payments }: { payments?: React.ReactNode }) => {
   return (
     <footer className="bg-secondary border-t border-border">
       <div className="container py-8 md:py-16">
@@ -143,6 +143,7 @@ const Footer = () => {
           </div>
         </div>
 
+        {payments && <div className="footer-methods"><h4>Formas de pagamento</h4>{payments}</div>}
         <div className="border-t border-border mt-8 md:mt-12 pt-8 md:pt-12">
           <div className="flex flex-col md:flex-row items-center justify-between gap-8">
             <div className="flex flex-col items-center md:items-start gap-4">

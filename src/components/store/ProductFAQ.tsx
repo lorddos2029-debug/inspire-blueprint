@@ -12,16 +12,6 @@ const faqs = [
       "Sim! Oferecemos garantia de 7 dias após o recebimento. Se não gostar ou houver algum defeito, devolvemos 100% do seu dinheiro.",
   },
   {
-    question: "Como escolher o tamanho certo?",
-    answer:
-      "Consulte a tabela de medidas na página do produto. Na dúvida, recomendamos pedir um número acima do seu habitual. O jeans possui elastano, então se adapta bem ao corpo.",
-  },
-  {
-    question: "O tecido é de boa qualidade?",
-    answer:
-      "Sim. Utilizamos jeans premium com elastano na composição, garantindo conforto, durabilidade e resistência a lavagens sem perder cor ou forma.",
-  },
-  {
     question: "Posso pagar no Pix?",
     answer:
       "Sim! Aceitamos Pix e cartão de crédito (em até 12x sem juros). No Pix, o pagamento é confirmado instantaneamente.",
@@ -42,7 +32,7 @@ const ProductFAQ = () => {
   return (
     <section className="mt-12 sm:mt-14 mx-auto w-full min-w-0 max-w-3xl overflow-hidden">
       <h2 className="text-lg font-extrabold tracking-tight text-foreground">
-        PERGUNTAS FREQUENTES
+        Perguntas frequentes
       </h2>
       <Accordion
         type="single"

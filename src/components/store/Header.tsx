@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ShoppingCart, Menu, X, Search, User, ChevronRight } from "lucide-react";
+import { ShoppingCart, Truck, Menu, X, Search, User, ChevronRight } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useCart } from "@/contexts/CartContext";
 import CouponBar from "./CouponBar";
@@ -16,7 +16,7 @@ const navLinks = [
   { label: "UTILIDADES", href: "/?q=utilidades#tudo-para-sua-casa" },
 ];
 
-const Header = () => {
+const Header = ({ productPage = false }: { productPage?: boolean }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [query, setQuery] = useState("");
   const { totalItems, totalPrice, setIsCartOpen } = useCart();
@@ -40,6 +40,53 @@ const Header = () => {
     navigate(term ? `/?q=${encodeURIComponent(term)}#tudo-para-sua-casa` : "/#tudo-para-sua-casa");
     setMobileMenuOpen(false);
   };
+
+  if (productPage) {
+    return (
+      <header className="product-header" onKeyDown={(e) => { if (e.key === "Escape") setMobileMenuOpen(false); }}>
+        <div className="announcement" aria-label="Frete grátis para todo o Brasil e 5% de desconto no Pix">
+          <div aria-hidden="true">
+            {Array.from({ length: 12 }, (_, i) => (
+              <span key={i}>BelaCasa<i />Frete grátis para todo o Brasil<i />5% OFF no Pix<i /></span>
+            ))}
+          </div>
+        </div>
+        <div className="store-bar">
+          <button aria-label={mobileMenuOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={mobileMenuOpen}
+            aria-controls="product-menu" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+            {mobileMenuOpen ? <X /> : <Menu />}
+          </button>
+          <Link to="/" className="product-logo" aria-label="BelaCasa - Início">
+            <svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round">
+              <path d="M4 19 20 4l16 15v15H4Z" />
+              <path d="M15 19h4v4h-4zm6 0h4v4h-4zm-6 6h4v4h-4zm6 0h4v4h-4z" stroke="none" fill="currentColor" />
+            </svg>
+            BelaCasa
+          </Link>
+          <div className="store-actions">
+            <Link to="/rastreio" aria-label="Rastrear pedido"><Truck /></Link>
+            <button aria-label="Abrir carrinho" onClick={() => setIsCartOpen(true)}>
+              <ShoppingCart />{totalItems > 0 && <span>{totalItems}</span>}
+            </button>
+          </div>
+        </div>
+        {mobileMenuOpen && (
+          <nav id="product-menu" aria-label="Menu da loja">
+            <form onSubmit={handleSearch}>
+              <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
+                placeholder="O que você está buscando?" aria-label="Buscar produtos" />
+              <button aria-label="Buscar"><Search /></button>
+            </form>
+            <Link to="/">Todos os produtos <ChevronRight /></Link>
+            {navLinks.map(({ label, href }) => (
+              <Link key={href} to={href} onClick={() => handleNavClick(href)}>{label} <ChevronRight /></Link>
+            ))}
+            <Link to="/rastreio">Rastrear pedido <Truck /></Link>
+          </nav>
+        )}
+      </header>
+    );
+  }
 
   return (
     <header className="sticky top-0 z-50">

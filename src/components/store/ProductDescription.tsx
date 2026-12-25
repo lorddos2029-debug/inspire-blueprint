@@ -469,25 +469,15 @@ const ProductDescription = ({ productId }: ProductDescriptionProps) => {
         {about}
       </p>
 
-      {productId === 117 && (
-        <div className="mt-6 space-y-4">
-          <h3 className="text-base font-extrabold text-foreground">Imagens e detalhes do produto</h3>
-          {Array.from({ length: 10 }, (_, i) => (
-            <img key={i} src={`/assets/products-bc/abranuv-kit2/kit-${i + 1}.png`}
-              alt={`Kit 2 Travesseiros Cervicais ABRANUV — detalhe ${i + 1}`}
-              loading="lazy" className="block w-full max-w-[800px] h-auto object-contain rounded-md" />
-          ))}
-        </div>
-      )}
       <div className="mt-8">
-        <h3 className="text-base font-extrabold tracking-tight uppercase text-foreground">
-          Especificações técnicas
+        <h3 className="text-base font-extrabold tracking-tight text-foreground">
+          Especificações do produto
         </h3>
         <dl className="mt-3 w-full min-w-0 max-w-full divide-y divide-border border-y border-border">
           {specs.map((spec) => (
             <div
               key={spec.label}
-              className="grid min-w-0 grid-cols-1 sm:grid-cols-[10rem_minmax(0,1fr)] gap-1 sm:gap-4 py-3"
+              className="spec-row"
             >
               <dt className="text-sm font-bold text-foreground">{spec.label}</dt>
               <dd className="min-w-0 break-words [overflow-wrap:anywhere] text-sm text-muted-foreground leading-relaxed">
