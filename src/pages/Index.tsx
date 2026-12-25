@@ -1,17 +1,16 @@
 import Header from "@/components/store/Header";
 import HeroBanner from "@/components/store/HeroBanner";
 import BenefitGrid from "@/components/store/BenefitGrid";
-import CategoryIcons from "@/components/store/CategoryIcons";
 import ProductGrid from "@/components/store/ProductGrid";
 import LifestyleSection from "@/components/store/LifestyleSection";
 import GuaranteeBanners from "@/components/store/GuaranteeBanners";
-import VelarisHomeSection from "@/components/store/VelarisHomeSection";
 import AboutUs from "@/components/store/AboutUs";
 import HomeFAQ from "@/components/store/HomeFAQ";
 import Newsletter from "@/components/store/Newsletter";
 import Footer from "@/components/store/Footer";
 import ExitIntentPopup from "@/components/store/ExitIntentPopup";
 import { products } from "@/data/products";
+import "./Home.css";
 
 const Index = () => {
   // Filtros para coleções lifestyle
@@ -24,12 +23,10 @@ const Index = () => {
   );
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="store-home min-h-screen bg-background text-foreground">
       <Header />
       <HeroBanner />
-      {/* VelarisHomeSection removido conforme solicitação */}
       <BenefitGrid />
-      {/* CategoryIcons removido conforme solicitação */}
       
       <ProductGrid />
       
@@ -62,4 +59,3 @@ const Index = () => {
 };
 
 export default Index;
-

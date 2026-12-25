@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { ImageOff } from "lucide-react";
 import SafeLink from "@/components/SafeLink";
 
 interface ProductCardProps {
@@ -16,6 +18,9 @@ const formatPrice = (value: number) =>
 
 /** Card no padrão Casa Prestige: troca de imagem no hover, preço no Pix */
 const ProductCard = ({ slug, name, price, originalPrice, image, hoverImage }: ProductCardProps) => {
+  const [missingPhoto, setMissingPhoto] = useState(false);
+  const [missingHover, setMissingHover] = useState(false);
+  const hasHover = hoverImage && !missingHover;
   const discount = originalPrice
     ? Math.round(((originalPrice - price) / originalPrice) * 100)
     : 0;
@@ -25,7 +30,7 @@ const ProductCard = ({ slug, name, price, originalPrice, image, hoverImage }: Pr
   return (
     <SafeLink
       to={`/produto/${slug}`}
-      className="group flex h-full flex-col bg-card rounded-xl overflow-hidden border border-border/60 transition-shadow hover:shadow-[0_16px_40px_-24px_rgba(0,0,0,0.45)]"
+      className="home-product group flex h-full flex-col bg-card rounded-xl overflow-hidden border border-border/60 transition-shadow hover:shadow-[0_16px_40px_-24px_rgba(0,0,0,0.45)]"
     >
       <div className="relative aspect-square overflow-hidden bg-card">
         {discount > 0 && (
@@ -33,20 +38,29 @@ const ProductCard = ({ slug, name, price, originalPrice, image, hoverImage }: Pr
             -{discount}%
           </div>
         )}
-        <img
-          src={image}
-          alt={name}
-          className={`absolute inset-0 w-full h-full object-contain p-4 transition-transform duration-700 group-hover:scale-105 ${
-            hoverImage ? "group-hover:opacity-0" : ""
-          }`}
-          loading="lazy"
-          decoding="async"
-          width={600}
-          height={600}
-        />
-        {hoverImage && (
+        {missingPhoto ? (
+          <div className="flex h-full flex-col items-center justify-center gap-2 bg-secondary text-center text-xs text-muted-foreground">
+            <ImageOff aria-hidden="true" strokeWidth={1.5} />
+            Foto indisponível
+          </div>
+        ) : (
+          <img
+            src={image}
+            onError={() => setMissingPhoto(true)}
+            alt={name}
+            className={`absolute inset-0 w-full h-full object-contain p-4 transition-transform duration-700 group-hover:scale-105 ${
+              hasHover ? "group-hover:opacity-0" : ""
+            }`}
+            loading="lazy"
+            decoding="async"
+            width={600}
+            height={600}
+          />
+        )}
+        {hasHover && (
           <img
             src={hoverImage}
+            onError={() => setMissingHover(true)}
             alt=""
             aria-hidden="true"
             className="absolute inset-0 w-full h-full object-contain p-4 opacity-0 transition-all duration-700 group-hover:opacity-100 group-hover:scale-105"
