@@ -65,6 +65,7 @@ export const products: Product[] = [
     slug: "ventilador-mesa-e-parede-180w-8-pas-50cm-wap-flow-turbo-wv03es",
     name: "Ventilador Mesa e Parede 180W 8 Pás 50cm WAP FLOW TURBO WV03ES",
     price: 69.90,
+    originalPrice: 163.90,
     image: wapPhotos[0],
     hoverImage: wapPhotos[6],
     images: wapPhotos,

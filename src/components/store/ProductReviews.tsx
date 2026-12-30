@@ -17,7 +17,6 @@ const ProductReviews = ({ productId = 1 }: ProductReviewsProps) => {
 
   const {
     reviews,
-    photos,
     total: totalReviews,
     avg: avgRating,
     breakdown: ratingBreakdown,
@@ -43,17 +42,6 @@ const ProductReviews = ({ productId = 1 }: ProductReviewsProps) => {
           {showForm ? "Cancelar" : "Deixar avaliação"}
         </button>}
       </div>
-
-      {photos && (
-        <div className="mt-5 grid grid-cols-5 gap-2 max-w-lg">
-          {photos.map((src, index) => (
-            <a key={src} href={src} target="_blank" rel="noopener noreferrer">
-              <img src={src} loading="lazy" alt={`Foto de avaliação ${index + 1}`}
-                className="aspect-square w-full rounded-md border border-border object-cover" />
-            </a>
-          ))}
-        </div>
-      )}
 
       {showForm && (
         <div className="mt-6 w-full min-w-0 max-w-2xl border border-border rounded-lg p-4 sm:p-5 space-y-5 bg-secondary/20">

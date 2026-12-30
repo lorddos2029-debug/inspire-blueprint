@@ -57,11 +57,7 @@ const Header = ({ productPage = false }: { productPage?: boolean }) => {
             {mobileMenuOpen ? <X /> : <Menu />}
           </button>
           <Link to="/" className="product-logo" aria-label="BelaCasa - Início">
-            <svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round">
-              <path d="M4 19 20 4l16 15v15H4Z" />
-              <path d="M15 19h4v4h-4zm6 0h4v4h-4zm-6 6h4v4h-4zm6 0h4v4h-4z" stroke="none" fill="currentColor" />
-            </svg>
-            BelaCasa
+            <img src={belacasaLogo} alt="BelaCasa" width={500} height={500} fetchPriority="high" />
           </Link>
           <div className="store-actions">
             <Link to="/rastreio" aria-label="Rastrear pedido"><Truck /></Link>

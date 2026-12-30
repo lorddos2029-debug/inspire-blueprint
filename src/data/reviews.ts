@@ -66,7 +66,6 @@ export interface Review {
 
 interface ProductReviewSet {
   reviews: Review[];
-  photos?: string[];
   total: number;
   avg: number;
   breakdown: { stars: number; count: number }[];
@@ -706,22 +705,27 @@ const wapReviews: Review[] = [
   },
   {
     name: "A**a", date: "2026-12-14", rating: 5, variant: "127 V", incentivized: true,
+    image: "/assets/products-bc/wap-flow-turbo/avaliacao-5.png",
     text: "Chegou no prazos, bem embalado, dentro da caixa original",
   },
   {
     name: "R**e B**a", date: "2026-12-12", rating: 5, variant: "127 V", incentivized: true,
+    image: "/assets/products-bc/wap-flow-turbo/avaliacao-4.png",
     text: "Qualidade do trabalho: Ótimo\nCapacidade: Bem potente\nDesign: Lindo e versátil",
   },
   {
     name: "m**a O**a", rating: 5, incentivized: true,
+    image: "/assets/products-bc/wap-flow-turbo/avaliacao-3.png",
     text: "Ótimo silencioso compacto perfeito veio só na caixa mas veio intacto muito forte vento melhor…",
   },
   {
     name: "C**🛒", date: "2026-12-05", rating: 5, variant: "127 V", incentivized: true,
+    image: "/assets/products-bc/wap-flow-turbo/avaliacao-2.png",
     text: "Qualidade do trabalho: Ótima\nCapacidade: Muito bom mesmo\nDesign: Lindo",
   },
   {
     name: "F**s ** n** t** R**!", date: "2026-12-01", rating: 5, variant: "127 V", incentivized: true,
+    image: "/assets/products-bc/wap-flow-turbo/avaliacao-1.png",
     text: "Qualidade do trabalho: Ótima\nCapacidade: Excelente\nDesign: Moderno e inovador\nAcabei de receber veio tudo certinho e já montei conforme orientação, agora é só fazer o teste para ver se vai ser aprovado pelo cliente. O tamanho é ideal, a cor preto com dourado trazendo modernidade com elegância, alto brilho 🌟 com velocidade excelente é Wap.",
   },
 ];
@@ -738,7 +742,6 @@ export const getReviewsForProduct = (productId: number): ProductReviewSet => {
   if (productId === 118) {
     return {
       reviews: wapReviews,
-      photos: Array.from({ length: 5 }, (_, i) => "/assets/products-bc/wap-flow-turbo/avaliacao-" + (i + 1) + ".png"),
       total: wapReviews.length,
       avg: wapReviews.reduce((sum, review) => sum + review.rating, 0) / wapReviews.length,
       breakdown: [5, 4, 3, 2, 1].map((stars) => ({
