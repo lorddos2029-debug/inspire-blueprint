@@ -55,15 +55,18 @@ const escovaIonsReview5 = "/assets/products-bc/escova-ions/review-5.png";
 
 export interface Review {
   name: string;
-  date: string;
+  date?: string;
   rating: number;
   text: string;
   image?: string;
   images?: string[];
+  variant?: string;
+  incentivized?: boolean;
 }
 
 interface ProductReviewSet {
   reviews: Review[];
+  photos?: string[];
   total: number;
   avg: number;
   breakdown: { stars: number; count: number }[];
@@ -695,6 +698,34 @@ const reviewsByProductId: Record<number, { total: number; avg: number; reviews: 
 
 
 
+// Transcrições dos dois prints do WV03ES. A quarta avaliação termina no recorte.
+const wapReviews: Review[] = [
+  {
+    name: "d**6", date: "2026-12-16", rating: 5, variant: "127 V", incentivized: true,
+    text: "Qualidade do trabalho: Ótima\nCapacidade: Ótima\nDesign: Ótima\nÓtimo produto",
+  },
+  {
+    name: "A**a", date: "2026-12-14", rating: 5, variant: "127 V", incentivized: true,
+    text: "Chegou no prazos, bem embalado, dentro da caixa original",
+  },
+  {
+    name: "R**e B**a", date: "2026-12-12", rating: 5, variant: "127 V", incentivized: true,
+    text: "Qualidade do trabalho: Ótimo\nCapacidade: Bem potente\nDesign: Lindo e versátil",
+  },
+  {
+    name: "m**a O**a", rating: 5, incentivized: true,
+    text: "Ótimo silencioso compacto perfeito veio só na caixa mas veio intacto muito forte vento melhor…",
+  },
+  {
+    name: "C**🛒", date: "2026-12-05", rating: 5, variant: "127 V", incentivized: true,
+    text: "Qualidade do trabalho: Ótima\nCapacidade: Muito bom mesmo\nDesign: Lindo",
+  },
+  {
+    name: "F**s ** n** t** R**!", date: "2026-12-01", rating: 5, variant: "127 V", incentivized: true,
+    text: "Qualidade do trabalho: Ótima\nCapacidade: Excelente\nDesign: Moderno e inovador\nAcabei de receber veio tudo certinho e já montei conforme orientação, agora é só fazer o teste para ver se vai ser aprovado pelo cliente. O tamanho é ideal, a cor preto com dourado trazendo modernidade com elegância, alto brilho 🌟 com velocidade excelente é Wap.",
+  },
+];
+
 const defaultReviews: Review[] = [
   { name: "Cliente BelaCasa", date: "Mar 2026", rating: 5, text: "Produto de excelente qualidade, exatamente como descrito no site. Acabamento premium e entrega rápida. Recomendo!" },
   { name: "Cliente BelaCasa", date: "Fev 2026", rating: 5, text: "Comprei e amei. Veio bem embalado, sem nenhum defeito. Atendimento da loja foi atencioso, super recomendo." },
@@ -704,6 +735,17 @@ const defaultReviews: Review[] = [
 ];
 
 export const getReviewsForProduct = (productId: number): ProductReviewSet => {
+  if (productId === 118) {
+    return {
+      reviews: wapReviews,
+      photos: Array.from({ length: 5 }, (_, i) => "/assets/products-bc/wap-flow-turbo/avaliacao-" + (i + 1) + ".png"),
+      total: wapReviews.length,
+      avg: wapReviews.reduce((sum, review) => sum + review.rating, 0) / wapReviews.length,
+      breakdown: [5, 4, 3, 2, 1].map((stars) => ({
+        stars, count: wapReviews.filter((review) => review.rating === stars).length,
+      })),
+    };
+  }
   const data = reviewsByProductId[productId];
   if (data) {
     return {

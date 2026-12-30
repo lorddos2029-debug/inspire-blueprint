@@ -15,6 +15,21 @@ interface ProductSheet {
 }
 
 const productSheets: Record<number, ProductSheet> = {
+  118: {
+    about: "O botão na base do WAP Flow Turbo WV03ES permite escolher entre os modos Silêncio, Brisa e Turbo. Para direcionar o vento, ajuste a inclinação em até 45°. A oscilação horizontal de até 90° distribui o ar pelo ambiente. A tecnologia Silent Flow ajuda a reduzir o ruído durante o uso.",
+    specs: [
+      { label: "Marca", value: "WAP" },
+      { label: "Modelo", value: "Flow Turbo WV03ES" },
+      { label: "Instalação", value: "Mesa ou parede" },
+      { label: "Potência", value: "180 W" },
+      { label: "Diâmetro", value: "50 cm" },
+      { label: "Pás", value: "8" },
+      { label: "Velocidades", value: "Silêncio, Brisa e Turbo" },
+      { label: "Inclinação", value: "Até 45°" },
+      { label: "Oscilação horizontal", value: "Até 90°" },
+      { label: "Voltagem", value: "127 V ou 220 V, conforme a versão escolhida" },
+    ],
+  },
   117: {
     about: "Kit de dois travesseiros cervicais ABRANUV PRO2.0 com desenho anatômico em formato de borboleta. As áreas contornadas permitem experimentar diferentes posições de apoio ao dormir, de costas ou de lado. O material ilustrativo apresenta enchimento viscoelástico e capa de acabamento cinza e branco. Conforto e adaptação são individuais, e não há comprovação apresentada de que o produto trate problemas cervicais ou ronco.",
     specs: [
@@ -488,13 +503,13 @@ const ProductDescription = ({ productId }: ProductDescriptionProps) => {
         </dl>
       </div>
 
-      <div className="mt-6 w-full min-w-0 max-w-full rounded-lg border border-border bg-secondary/30 p-3 sm:p-4">
+      {productId !== 118 && <div className="mt-6 w-full min-w-0 max-w-full rounded-lg border border-border bg-secondary/30 p-3 sm:p-4">
         <p className="text-sm text-muted-foreground leading-relaxed">
           Você tem até <strong className="text-foreground">30 dias para trocar ou devolver</strong> sem
           burocracia. Pedidos processados em até <strong className="text-foreground">24h úteis</strong>,
           com rastreio completo e nota fiscal eletrônica.
         </p>
-      </div>
+      </div>}
     </div>
   );
 };

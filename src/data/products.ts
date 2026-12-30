@@ -57,7 +57,21 @@ const BIKE = "/assets/products-bc/bicicleta-spinning/";
 
 
 
+const wapPhotos = Array.from({ length: 7 }, (_, i) => "/assets/products-bc/wap-flow-turbo/foto-" + (i + 1) + ".png");
+
 export const products: Product[] = [
+  {
+    id: 118,
+    slug: "ventilador-mesa-e-parede-180w-8-pas-50cm-wap-flow-turbo-wv03es",
+    name: "Ventilador Mesa e Parede 180W 8 Pás 50cm WAP FLOW TURBO WV03ES",
+    price: 69.90,
+    image: wapPhotos[0],
+    hoverImage: wapPhotos[6],
+    images: wapPhotos,
+    sizeLabel: "Voltagem",
+    sizes: ["127 V", "220 V"],
+    description: "O WAP Flow Turbo WV03ES pode ficar sobre a mesa ou ser fixado na parede. Com 180 W de potência e oito pás, oferece três velocidades para ajustar a intensidade do vento.",
+  },
   {
     id: 117,
     slug: "kit-2-travesseiros-cervicais-abranuv-sono-confortavel",

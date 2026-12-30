@@ -17,6 +17,7 @@ const ProductReviews = ({ productId = 1 }: ProductReviewsProps) => {
 
   const {
     reviews,
+    photos,
     total: totalReviews,
     avg: avgRating,
     breakdown: ratingBreakdown,
@@ -33,15 +34,26 @@ const ProductReviews = ({ productId = 1 }: ProductReviewsProps) => {
           </h2>
         </div>
 
-        <button
+        {productId !== 118 && <button
           type="button"
           onClick={() => setShowForm(!showForm)}
           className="max-w-full inline-flex items-center gap-2 border border-border rounded-md px-3 sm:px-4 py-2 text-sm font-semibold text-foreground hover:bg-secondary transition"
         >
           <MessageSquarePlus className="size-4" />
           {showForm ? "Cancelar" : "Deixar avaliação"}
-        </button>
+        </button>}
       </div>
+
+      {photos && (
+        <div className="mt-5 grid grid-cols-5 gap-2 max-w-lg">
+          {photos.map((src, index) => (
+            <a key={src} href={src} target="_blank" rel="noopener noreferrer">
+              <img src={src} loading="lazy" alt={`Foto de avaliação ${index + 1}`}
+                className="aspect-square w-full rounded-md border border-border object-cover" />
+            </a>
+          ))}
+        </div>
+      )}
 
       {showForm && (
         <div className="mt-6 w-full min-w-0 max-w-2xl border border-border rounded-lg p-4 sm:p-5 space-y-5 bg-secondary/20">
@@ -243,7 +255,7 @@ const ProductReviews = ({ productId = 1 }: ProductReviewsProps) => {
                           {review.name}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {review.date}
+                          {[review.date, review.variant, review.incentivized && "Avaliação incentivada"].filter(Boolean).join(" · ")}
                         </p>
                       </div>
 
@@ -261,7 +273,7 @@ const ProductReviews = ({ productId = 1 }: ProductReviewsProps) => {
                       </div>
                     </div>
 
-                    <p className="mt-2 max-w-full break-words [overflow-wrap:anywhere] text-sm text-muted-foreground leading-relaxed">
+                    <p className="mt-2 max-w-full whitespace-pre-line break-words [overflow-wrap:anywhere] text-sm text-muted-foreground leading-relaxed">
                       {review.text}
                     </p>
 
