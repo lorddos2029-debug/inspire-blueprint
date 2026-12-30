@@ -1,8 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, CreditCard, ExternalLink, LockKeyhole, QrCode, Truck } from "lucide-react";
+import { CreditCard, ExternalLink, QrCode } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
 import { hostedUrl, quote, type Payment, type Shipping } from "@/data/checkout";
+
+import { cn } from "@/lib/utils";
+import { PersonalDataStep } from "@/components/checkout/PersonalDataStep";
+import { ShippingStep } from "@/components/checkout/ShippingStep";
+import { LunaHeader } from "@/components/checkout/luna/LunaHeader";
+import { LunaTrustSection } from "@/components/checkout/luna/LunaTrustSection";
+import { LunaAdviceBar } from "@/components/checkout/luna/LunaAdviceBar";
+import { LunaCartSummary } from "@/components/checkout/luna/LunaCartSummary";
 
 const money = (cents: number) => (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const option = "flex items-center cursor-pointer gap-3 p-4 rounded-xl border has-[:checked]:border-[#235943] has-[:checked]:bg-[#f1f7f3]";
@@ -64,53 +72,118 @@ export default function Checkout() {
     }
   }
 
-  return <main className="min-h-screen bg-[#f6f5f0] text-[#233c32] pb-12">
-    <header className="bg-white border-b">
-      <div className="mx-auto max-w-5xl px-4 flex items-center justify-between h-24">
-        <Link to="/" className="flex items-center gap-2 text-sm"><ArrowLeft size={17}/>Loja</Link>
-        <Link to="/" className="absolute left-1/2 -translate-x-1/2">
-          <img src="/logo-belacasa.png" alt="BelaCasa" className="h-32 w-32 object-contain"/>
-        </Link>
-        <LockKeyhole aria-label="Pagamento externo" size={21}/>
-      </div>
-    </header>
-    <div className="mx-auto max-w-5xl px-4 pt-7 md:pt-10">
-      <h1 className="text-2xl font-semibold mb-6">Finalizar compra</h1>
-      {!order ? <section className="rounded-2xl bg-white border p-6 space-y-4">
-        <p>{items.length ? "Algum item mudou. Remova-o e selecione as opções do produto novamente." : "Seu carrinho está vazio."}</p>
-        {items.length > 0 && <button className="underline mr-4" onClick={() => setIsCartOpen(true)}>Revisar carrinho</button>}
-        <Link className="underline" to="/">Voltar à loja</Link>
-      </section> : <div className="grid gap-5 md:grid-cols-2 items-start text-sm">
-        <section className="bg-white border rounded-2xl p-5 md:p-6">
-          <div className="flex justify-between items-center">
-            <h2 className="font-semibold text-lg">Seu pedido</h2>
-            <button disabled={loading} className="underline" onClick={() => setIsCartOpen(true)}>Editar</button>
-          </div>
-          <ul className="divide-y">
-            {order.lines.map((line, index) => <li key={index} className="flex gap-3 py-4 items-center">
-              <img src={line.image} alt="" className="h-14 w-14 object-contain"/>
-              <span className="flex-1 break-words">{line.label}</span>
-              <strong className="whitespace-nowrap">{money(line.cents)}</strong>
-            </li>)}
-          </ul>
-          <fieldset disabled={loading} className="space-y-2">
-            <legend className="text-lg font-semibold flex items-center gap-2"><Truck size={20}/>Entrega</legend>
-            {(["pac", "sedex"] as const).map(id => <label className={option} key={id}>
-              <input type="radio" name="frete" checked={shipping === id} onChange={() => ship(id)} className="accent-[#235943]"/>
-              <span className="flex-1">{id === "pac" ? "PAC · 2 a 6 dias úteis" : "SEDEX · 1 a 3 dias úteis"}</span>
-              <strong>{id === "pac" ? "Grátis" : money(1523)}</strong>
-            </label>)}
-          </fieldset>
-        </section>
-        <section className="bg-white border rounded-2xl p-5 md:p-6 space-y-5">
+  const [currentStep, setStep] = useState(1);
+  const [person, setPerson] = useState({ name: "", email: "", phone: "" });
+  const { name, email, phone } = person;
+  const [address, setAddress] = useState({ cep: "", street: "", number: "", neighborhood: "", complement: "", city: "", state: "" });
+  const [fieldErrors, errors] = useState<Record<string,string>>({});
+  function setCurrentStep(step: number) {
+    setStep(step);
+    errors({});
+    setMessage("");
+    window.scrollTo(0,0);
+  }
+  function handlePersonalChange(field: keyof typeof person, value: string) {
+    if (field === "phone") value = value.replace(/\D/g,"").slice(0,11)
+      .replace(/^(\d{2})(\d)/,"($1) $2").replace(/(\d{4,5})(\d{4})$/,"$1-$2");
+    setPerson(prev => ({ ...prev, [field]: value }));
+    errors(prev => ({ ...prev, [field]: "" }));
+  }
+  function handleAddressChange(field: keyof typeof address, value: string) {
+    setAddress(prev => ({ ...prev, [field]: value }));
+    errors(prev => ({ ...prev, [field]: "" }));
+  }
+  function handleCepChange(value: string) {
+    handleAddressChange("cep", value.replace(/\D/g,"").slice(0,8).replace(/^(\d{5})(\d)/,"$1-$2"));
+  }
+  function handleNextStep() {
+    const issues: Record<string,string> = {};
+    if (currentStep === 1) {
+      if (name.trim().length < 2) issues.name = "Informe seu nome completo.";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) issues.email = "Confira o e-mail.";
+      if (phone.replace(/\D/g,"").length < 10) issues.phone = "Inclua o DDD.";
+    } else {
+      if (address.cep.length !== 9) issues.cep = "Confira o CEP.";
+      for (const key of ["street","number","neighborhood","city"] as const) {
+        if (!address[key].trim()) issues[key] = "Campo obrigatório.";
+      }
+      if (!/^[A-Z]{2}$/.test(address.state)) issues.state = "Informe a UF.";
+    }
+    if (Object.keys(issues).length) return errors(issues);
+    setCurrentStep(currentStep + 1);
+  }
+  if (!order) return <main className="p-8 text-center space-y-4">
+    <LunaHeader/>
+    <p>{items.length ? "Confira as opções dos produtos no carrinho." : "Seu carrinho está vazio."}</p>
+    {items.length > 0 && <button onClick={() => setIsCartOpen(true)}>Editar carrinho</button>}
+    <Link to="/" className="block underline">Voltar à loja</Link>
+  </main>;
+
+  const shellClass = "min-h-screen flex flex-col bg-[#F9F6F1] font-['Montserrat',sans-serif]";
+  const tabs = [
+    { n: 1, label: "1. Dados" },
+    { n: 2, label: "2. Entrega" },
+    { n: 3, label: "3. Pagamento" },
+  ];
+
+  return (
+    <div className={shellClass}>
+      <LunaAdviceBar />
+      <LunaHeader />
+
+      <main className="flex-1 container max-w-5xl mx-auto px-4 py-6">
+        <div className="flex flex-col md:flex-row gap-6">
+          <div className="order-2 md:order-1 flex-1 min-w-0 space-y-4">
+            <div className="bg-white rounded-xl border border-gray-200 shadow-sm">
+              <div className="flex border-b border-gray-200">
+                {tabs.map((tab) => (
+                  <button
+                    key={tab.n}
+                    type="button"
+                    disabled={loading || tab.n > currentStep} onClick={() => tab.n < currentStep && setCurrentStep(tab.n)}
+                    className={cn(
+                      "flex-1 py-3 text-[11px] md:text-sm font-semibold transition-colors border-b-2",
+                      currentStep === tab.n
+                        ? "text-[#C2A063] border-[#C2A063]"
+                        : "text-gray-400 border-transparent",
+                    )}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="p-4 md:p-6">
+                {currentStep === 1 && (
+                  <PersonalDataStep
+                    name={name} email={email} phone={phone}
+                    errors={fieldErrors} onChange={handlePersonalChange} onContinue={handleNextStep}
+                  />
+                )}
+                {currentStep === 2 && (
+                  <ShippingStep
+                    values={address}
+                    errors={fieldErrors}
+                    loadingCep={false}
+                    addressVisible
+                    selectedShipping={shipping}
+                    onCepChange={handleCepChange}
+                    onChange={handleAddressChange}
+                    onSelectShipping={id => ship(id === "sedex" ? "sedex" : "pac")}
+                    onContinue={handleNextStep}
+                    onBack={() => setCurrentStep(1)}
+                  />
+                )}
+                {currentStep === 3 && (
+                  <div className="space-y-4 text-sm">
           <fieldset disabled={loading} className="space-y-2">
             <legend className="text-lg font-semibold">Pagamento</legend>
             <label className={option}>
-              <input type="radio" name="metodo" className="accent-[#235943]" checked={payment === "pix"} onChange={() => pay("pix")}/>
+              <input type="radio" name="metodo" className="accent-[#976e2d]" checked={payment === "pix"} onChange={() => pay("pix")}/>
               <QrCode size={20}/><span className="flex-1">Pix</span><strong>5% de desconto</strong>
             </label>
             <label className={option}>
-              <input type="radio" name="metodo" className="accent-[#235943]" checked={payment === "credit_card"} onChange={() => pay("credit_card")}/>
+              <input type="radio" name="metodo" className="accent-[#976e2d]" checked={payment === "credit_card"} onChange={() => pay("credit_card")}/>
               <CreditCard size={20}/><span className="flex-1">Cartão de crédito</span><strong>Até 12x</strong>
             </label>
           </fieldset>
@@ -121,14 +194,33 @@ export default function Checkout() {
             <p className="flex justify-between">Frete<span>{order.freight ? money(order.freight) : "Grátis"}</span></p>
             <p className="border-t pt-3 flex justify-between text-xl font-bold">Total<output>{money(order.amount)}</output></p>
           </div>
-          <p>Informe seu endereço e conclua o pagamento na página da Beehive. Confira o valor e o destinatário antes de confirmar.</p>
-          <button disabled={loading} onClick={proceed} className="bg-[#235943] text-white rounded-xl w-full py-4 font-semibold disabled:opacity-60 flex justify-center items-center gap-2">
+          <p>Na Beehive, informe novamente os dados de entrega e confirme o valor antes de pagar.</p>
+          <button disabled={loading} onClick={proceed} className="bg-[#976e2d] text-white rounded-xl w-full py-4 font-semibold disabled:opacity-60 flex justify-center items-center gap-2">
             {loading ? "Abrindo a Beehive…" : "Continuar na Beehive"}<ExternalLink size={17}/>
           </button>
           {message && <p role="alert" className="text-red-800">{message}</p>}
           <p className="text-xs text-center text-slate-600">Compra única, sem assinatura ou cobrança automática.</p>
-        </section>
-      </div>}
+
+          <button disabled={loading} type="button" className="w-full text-gray-600" onClick={() => setCurrentStep(2)}>Voltar para entrega</button>
+                  </div>
+                )}
+                {currentStep < 3 && <p className="mt-3 text-xs text-gray-500">Estes dados ficam nesta página para conferência. Será preciso informá-los também na Beehive.</p>}
+              </div>
+            </div>
+          </div>
+          <div className="order-1 md:order-2 min-w-0">
+            <LunaCartSummary items={items} subtotal={order.subtotal/100} shippingCost={order.freight/100}
+              couponDiscount={order.discount/100} pixDiscount={order.pixDiscount/100} total={order.amount/100}/>
+            {currentStep === 3 && <div className="p-4 text-sm bg-white rounded-xl border mt-3 max-w-sm break-words">
+              <strong>Conferir entrega</strong>
+              <p>{name} · {phone}</p><p>{email}</p>
+              <p>{address.street}, {address.number} {address.complement} · {address.neighborhood}</p>
+              <p>{address.city} – {address.state} · {address.cep}</p>
+            </div>}
+          </div>
+        </div>
+      </main>
+      <LunaTrustSection/>
     </div>
-  </main>;
+  );
 }
