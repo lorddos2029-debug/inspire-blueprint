@@ -700,31 +700,31 @@ const reviewsByProductId: Record<number, { total: number; avg: number; reviews: 
 // Transcrições dos dois prints do WV03ES. A quarta avaliação termina no recorte.
 const wapReviews: Review[] = [
   {
-    name: "d**6", date: "2026-12-16", rating: 5, variant: "127 V", true,
+    name: "d**6", date: "2026-12-16", rating: 5, variant: "127 V", incentivized: true,
     text: "Qualidade do trabalho: Ótima\nCapacidade: Ótima\nDesign: Ótima\nÓtimo produto",
   },
   {
-    name: "A**a", date: "2026-12-14", rating: 5, variant: "127 V", true,
+    name: "A**a", date: "2026-12-14", rating: 5, variant: "127 V", incentivized: true,
     image: "/assets/products-bc/wap-flow-turbo/avaliacao-5.png",
     text: "Chegou no prazos, bem embalado, dentro da caixa original",
   },
   {
-    name: "R**e B**a", date: "2026-12-12", rating: 5, variant: "127 V", true,
+    name: "R**e B**a", date: "2026-12-12", rating: 5, variant: "127 V", incentivized: true,
     image: "/assets/products-bc/wap-flow-turbo/avaliacao-4.png",
     text: "Qualidade do trabalho: Ótimo\nCapacidade: Bem potente\nDesign: Lindo e versátil",
   },
   {
-    name: "m**a O**a", rating: 5, true,
+    name: "m**a O**a", rating: 5, incentivized: true,
     image: "/assets/products-bc/wap-flow-turbo/avaliacao-3.png",
     text: "Ótimo silencioso compacto perfeito veio só na caixa mas veio intacto muito forte vento melhor…",
   },
   {
-    name: "C**🛒", date: "2026-12-05", rating: 5, variant: "127 V", true,
+    name: "C**🛒", date: "2026-12-05", rating: 5, variant: "127 V", incentivized: true,
     image: "/assets/products-bc/wap-flow-turbo/avaliacao-2.png",
     text: "Qualidade do trabalho: Ótima\nCapacidade: Muito bom mesmo\nDesign: Lindo",
   },
   {
-    name: "F**s ** n** t** R**!", date: "2026-12-01", rating: 5, variant: "127 V", true,
+    name: "F**s ** n** t** R**!", date: "2026-12-01", rating: 5, variant: "127 V", incentivized: true,
     image: "/assets/products-bc/wap-flow-turbo/avaliacao-1.png",
     text: "Qualidade do trabalho: Ótima\nCapacidade: Excelente\nDesign: Moderno e inovador\nAcabei de receber veio tudo certinho e já montei conforme orientação, agora é só fazer o teste para ver se vai ser aprovado pelo cliente. O tamanho é ideal, a cor preto com dourado trazendo modernidade com elegância, alto brilho 🌟 com velocidade excelente é Wap.",
   },
