@@ -68,7 +68,7 @@ const PoliticaPrivacidade = () => (
                 <h2 className="text-xl font-bold text-foreground">3. Proteção de Dados</h2>
               </div>
               <p className="text-muted-foreground leading-relaxed">
-                Empregamos as medidas de segurança mais avançadas do mercado, incluindo criptografia SSL de 256 bits, para proteger suas informações pessoais contra qualquer acesso não autorizado. Seus dados de pagamento são processados de forma segura e não ficam armazenados em nossos servidores.
+                No checkout da Beehive, o número do cartão e o código de segurança são informados diretamente ao processador de pagamento. A loja não recebe esses dados.
               </p>
             </section>
 
@@ -80,7 +80,7 @@ const PoliticaPrivacidade = () => (
                 <h2 className="text-xl font-bold text-foreground">4. Compartilhamento</h2>
               </div>
               <p className="text-muted-foreground leading-relaxed">
-                Não vendemos nem compartilhamos seus dados com terceiros para fins de marketing. O compartilhamento ocorre estritamente com parceiros logísticos (Correios/Jadlog) e processadores de pagamento (Pagou.ai/PinPay) necessários para concluir sua compra.
+                Não vendemos nem compartilhamos seus dados com terceiros para fins de marketing. O compartilhamento ocorre estritamente com parceiros logísticos (Correios/Jadlog) e o processador de pagamento (Beehive) necessários para concluir sua compra.
               </p>
             </section>
 

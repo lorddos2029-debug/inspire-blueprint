@@ -1,8 +1,8 @@
+import { pixPrice } from "@/data/checkout";
 import { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { products, type Product } from "@/data/products";
-import { supabase } from "@/integrations/supabase/client";
 import { productCategories } from "@/data/categoryProducts";
 import { standaloneProducts } from "@/data/standaloneProducts";
 import { useCart } from "@/contexts/CartContext";
@@ -130,19 +130,6 @@ const ProductView = ({ slug }: { slug?: string }) => {
         value: product.sizePrices?.[product.sizes?.[0] ?? ''] ?? product.price,
         currency: 'BRL',
       });
-    }
-    // Track funnel step "produto"
-    if (product) {
-      try {
-        let sid = sessionStorage.getItem('checkout_session_id');
-        if (!sid) { sid = crypto.randomUUID(); sessionStorage.setItem('checkout_session_id', sid); }
-        supabase.from('checkout_events').insert({
-          session_id: sid,
-          step: 'produto',
-          product_id: String(product.slug || product.id),
-          page: 'product',
-        }).then(() => {}, (e) => console.error('Track produto error:', e));
-      } catch (e) { console.error('Track produto error:', e); }
     }
   }, [product]);
 
@@ -490,7 +477,7 @@ const ProductView = ({ slug }: { slug?: string }) => {
 
             <div className="payment-summary">
               <div>
-                <strong>{formatPrice(currentPrice * 0.95)} no Pix</strong>
+                <strong>{formatPrice(pixPrice(Math.round(currentPrice * 100)) / 100)} no Pix</strong>
                 <p>ou 12x de {formatPrice(currentPrice / 12)} no cartão</p>
               </div>
               <div className="quantity" role="group" aria-label="Quantidade">

@@ -1,1 +1,0 @@
-update public.payment_settings set card_provider = 'payout', updated_at = now() where id = 1;
