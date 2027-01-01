@@ -243,7 +243,24 @@ export default function Checkout() {
         </div>
         <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-2 text-sm">
           <h2 className="font-bold">Como pagar com Pix</h2>
-          <p>Abra o app do seu banco e escolha Pix. Escaneie o QR Code ou use Pix Copia e Cola. Confira o valor e confirme.</p>
+          <ol className="space-y-4">
+            {[
+              { title: "Abra o app do seu banco", instruction: "Entre na área Pix." },
+              { title: "Escolha como pagar", instruction: "Se o QR Code estiver em outra tela, abra a câmera Pix no app do banco e escaneie. Se estiver no mesmo celular, toque em Copiar código Pix acima e cole o código na opção Pix Copia e Cola do banco." },
+              { title: "Confira os dados", instruction: "Verifique o destinatário e se o valor é o mesmo exibido nesta tela." },
+              { title: "Confirme o Pix", instruction: "Autorize o pagamento no app do banco e guarde o comprovante." },
+            ].map(({ title, instruction }, index) => (
+              <li key={title} className="flex items-start gap-3">
+                <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#15202D] font-bold text-white">
+                  {index + 1}
+                </span>
+                <div>
+                  <h3 className="font-semibold text-gray-900">{title}</h3>
+                  <p className="mt-1 leading-relaxed text-gray-600">{instruction}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
           <p className="text-xs text-gray-600">Pedido {pix.orderId}</p>
         </div>
       </main>
