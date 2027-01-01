@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ChevronDown, ShoppingBag } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { LunaReservationTimer } from "./LunaReservationTimer";
 import type { CartItem } from "@/contexts/CartContext";
 
 const formatPrice = (value: number) =>
@@ -10,6 +11,7 @@ export interface LunaCartSummaryProps {
   items: CartItem[];
   subtotal: number;
   shippingCost: number;
+  showShipping: boolean;
   couponDiscount?: number;
   pixDiscount?: number;
   total: number;
@@ -23,6 +25,7 @@ export const LunaCartSummary = ({
   items,
   subtotal,
   shippingCost,
+  showShipping,
   couponDiscount = 0,
   pixDiscount = 0,
   total,
@@ -84,12 +87,12 @@ export const LunaCartSummary = ({
           <span>Subtotal</span>
           <span className="font-medium text-gray-900">{formatPrice(subtotal)}</span>
         </div>
-        <div className="flex items-center justify-between text-gray-600">
+        {showShipping && <div className="flex items-center justify-between text-gray-600">
           <span>Frete</span>
           <span className={cn("font-medium", shippingCost === 0 ? "text-green-600" : "text-gray-900")}>
             {shippingCost === 0 ? "Grátis" : formatPrice(shippingCost)}
           </span>
-        </div>
+        </div>}
         {couponDiscount > 0 && (
           <div className="flex items-center justify-between text-green-600">
             <span>Cupom de desconto</span>
@@ -132,16 +135,15 @@ export const LunaCartSummary = ({
         </button>
         {open && <div className="px-4 pb-4">{body}</div>}
       </div>
-      <div className="md:hidden mt-3">
-      </div>
 
       {/* Desktop: card sticky */}
-      <div className="hidden md:block sticky top-24">
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+      <div className="md:sticky md:top-24">
+        <div className="hidden md:block bg-white rounded-xl border border-gray-200 shadow-sm p-5">
           <p className="text-sm font-bold text-gray-900 mb-4">Resumo do pedido</p>
           {body}
         </div>
         <div className="mt-3">
+          <LunaReservationTimer />
         </div>
       </div>
     </div>

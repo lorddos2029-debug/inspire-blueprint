@@ -18,6 +18,7 @@ export interface ShippingStepProps {
   values: ShippingAddressFields;
   errors: Record<string, string>;
   loadingCep: boolean;
+  cepNotice: string;
   addressVisible: boolean;
   selectedShipping: string;
   onCepChange: (value: string) => void;
@@ -43,6 +44,7 @@ export const ShippingStep = ({
   values,
   errors,
   loadingCep,
+  cepNotice,
   addressVisible,
   selectedShipping,
   onCepChange,
@@ -79,6 +81,7 @@ export const ShippingStep = ({
           )}
         </div>
         {errors.cep && <p className="text-[10px] text-red-500">{errors.cep}</p>}
+        {cepNotice && <p role="status" className="text-xs text-gray-600">{cepNotice}</p>}
         {!addressVisible && !loadingCep && (
           <p className="text-[10px] text-gray-500">Digite seu CEP para calcular o frete e completar o endereço.</p>
         )}
@@ -160,6 +163,7 @@ export const ShippingStep = ({
 
       <Button
         type="button"
+        disabled={!addressVisible || loadingCep}
         onClick={onContinue}
         className="w-full bg-[#15202D] hover:bg-[#22344A] text-white font-bold h-[58px] md:h-[68px] text-base md:text-lg rounded-md uppercase"
       >

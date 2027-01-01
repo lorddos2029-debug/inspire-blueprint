@@ -93,9 +93,47 @@ export default function Checkout() {
     setAddress(prev => ({ ...prev, [field]: value }));
     errors(prev => ({ ...prev, [field]: "" }));
   }
+  const [loadingCep, setLoadingCep] = useState(false);
+  const [cepNotice, setCepNotice] = useState("");
   function handleCepChange(value: string) {
-    handleAddressChange("cep", value.replace(/\D/g,"").slice(0,8).replace(/^(\d{5})(\d)/,"$1-$2"));
+    const cep = value.replace(/\D/g,"").slice(0,8).replace(/^(\d{5})(\d)/,"$1-$2");
+    if (cep === address.cep) return;
+    setAddress({ cep, street: "", neighborhood: "", number: "", complement: "", city: "", state: "" });
+    errors({});
+    ship("pac");
+    setCepNotice("");
+    setLoadingCep(cep.length === 9);
   }
+  useEffect(() => {
+    const cep = address.cep.replace(/\D/g, "");
+    if (cep.length !== 8) return;
+    let active = true;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 5000);
+    fetch("https://viacep.com.br/ws/" + cep + "/json/", {
+      signal: controller.signal, credentials: "omit", referrerPolicy: "no-referrer"
+    }).then(async response => {
+      if (!response.ok) throw Error();
+      const data = await response.json();
+      if (!active) return;
+      if (data.erro || !data.localidade || !data.uf) {
+        setCepNotice("CEP não encontrado. Confira o número ou complete o endereço manualmente.");
+        return;
+      }
+      setAddress(prev => prev.cep.replace(/\D/g, "") !== cep ? prev : ({
+        ...prev, street: prev.street || data.logradouro || "",
+        neighborhood: prev.neighborhood || data.bairro || "",
+        city: prev.city || data.localidade, state: prev.state || data.uf
+      }));
+    }).catch(() => {
+      if (active) setCepNotice("Consulta indisponível. Preencha o endereço manualmente.");
+    }).finally(() => {
+      window.clearTimeout(timeout);
+      if (active) setLoadingCep(false);
+    });
+    return () => { active = false; controller.abort(); window.clearTimeout(timeout); };
+  }, [address.cep]);
+
   function handleNextStep() {
     const issues: Record<string,string> = {};
     if (currentStep === 1) {
@@ -164,8 +202,9 @@ export default function Checkout() {
                   <ShippingStep
                     values={address}
                     errors={fieldErrors}
-                    loadingCep={false}
-                    addressVisible
+                    loadingCep={loadingCep}
+                    cepNotice={cepNotice}
+                    addressVisible={address.cep.length === 9}
                     selectedShipping={shipping}
                     onCepChange={handleCepChange}
                     onChange={handleAddressChange}
@@ -194,7 +233,7 @@ export default function Checkout() {
             <p className="flex justify-between">Frete<span>{order.freight ? money(order.freight) : "Grátis"}</span></p>
             <p className="border-t pt-3 flex justify-between text-xl font-bold">Total<output>{money(order.amount)}</output></p>
           </div>
-          <p>Na Beehive, informe novamente os dados de entrega e confirme o valor antes de pagar.</p>
+          <p>Confira o endereço de entrega e o valor na Beehive antes de pagar.</p>
           <button disabled={loading} onClick={proceed} className="bg-[#976e2d] text-white rounded-xl w-full py-4 font-semibold disabled:opacity-60 flex justify-center items-center gap-2">
             {loading ? "Abrindo a Beehive…" : "Continuar na Beehive"}<ExternalLink size={17}/>
           </button>
@@ -204,12 +243,11 @@ export default function Checkout() {
           <button disabled={loading} type="button" className="w-full text-gray-600" onClick={() => setCurrentStep(2)}>Voltar para entrega</button>
                   </div>
                 )}
-                {currentStep < 3 && <p className="mt-3 text-xs text-gray-500">Estes dados ficam nesta página para conferência. Será preciso informá-los também na Beehive.</p>}
               </div>
             </div>
           </div>
           <div className="order-1 md:order-2 min-w-0">
-            <LunaCartSummary items={items} subtotal={order.subtotal/100} shippingCost={order.freight/100}
+            <LunaCartSummary showShipping={address.cep.length === 9} items={items} subtotal={order.subtotal/100} shippingCost={order.freight/100}
               couponDiscount={order.discount/100} pixDiscount={order.pixDiscount/100} total={order.amount/100}/>
             {currentStep === 3 && <div className="p-4 text-sm bg-white rounded-xl border mt-3 max-w-sm break-words">
               <strong>Conferir entrega</strong>
