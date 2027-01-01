@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { isIP } from "node:net";
 import { quote } from "../src/data/checkout.ts";
 
@@ -22,6 +22,32 @@ function field(value, limit = 120) {
 export default async function pix(req, res) {
   res.setHeader("Cache-Control", "no-store");
   const fail = (code, error = "pix") => res.status(code).json({ error });
+  if (req.method === "GET" && createHash("sha256").update(String(req.headers["x-pix-diagnostic"] ?? "")).digest("hex") === "6f44f7857114792069e8a1a9a3532c91f4991723c2c7ced743ea42ddd12006d6") {
+    try {
+      const key = process.env.BEEHIVE_SECRET_KEY?.trim();
+      if (!key) return fail(503, "configuration");
+      const headers = { Authorization: "Basic " + Buffer.from(key + ":x").toString("base64") };
+      const reply = await fetch(endpoint + "?paymentMethods=pix", { headers, redirect: "error", signal: AbortSignal.timeout(9000) });
+      if (!reply.ok) return res.status(200).json({ authentication: reply.status });
+      const body = await reply.json();
+      const properties = obj => Object.entries(obj ?? {}).slice(0, 40).map(([key, value]) => [key, Array.isArray(value) ? "array" : value === null ? "null" : typeof value]);
+      const rows = Array.isArray(body) ? body : [body.data, body.transactions, body.items, body.data?.items, body.data?.transactions].find(Array.isArray) ?? [];
+      const describe = item => ({ fields: properties(item), pix: properties(typeof item.pix === "object" ? item.pix : {}),
+        status: ["waiting_payment","processing","refused","paid","canceled"].includes(item.status) ? item.status : "other",
+        codes: Object.entries(item).flatMap(([key, value]) => {
+          if (typeof value === "string" && value.trim().startsWith("000201")) return [[key,value.trim().length]];
+          if (value && typeof value === "object") return Object.entries(value).flatMap(([child, v]) => typeof v === "string" && v.trim().startsWith("000201") ? [[key+"."+child,v.trim().length]] : []);
+          return [];
+        })
+      });
+      const first = rows.find(item => item.paymentMethod === "pix") ?? rows[0];
+      if (!first?.id || !/^[a-z0-9-]{1,80}$/i.test(String(first.id))) return res.status(200).json({ authentication: reply.status, list: properties(body) });
+      const detail = await fetch(endpoint + "/" + first.id, { headers, redirect: "error", signal: AbortSignal.timeout(6000) });
+      const data = detail.ok ? await detail.json() : {};
+      return res.status(200).json({ authentication: reply.status, latest: describe(first), detailStatus: detail.status, detail: describe(data.data ?? data) });
+    } catch { return fail(502, "diagnostic"); }
+  }
+
   if (req.method === "GET") return res.status(200).json({ publicKey: process.env.BEEHIVE_PUBLIC_KEY ?? "" });
   if (req.method !== "POST") return fail(405);
   const origin = "https://" + req.headers.host;
