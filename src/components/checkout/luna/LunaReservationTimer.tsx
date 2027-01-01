@@ -36,7 +36,6 @@ export const LunaReservationTimer = () => {
         <span className="font-bold text-[#C2A063] tabular-nums">{formatTime(remaining)}</span>
       </p>
     </div>
-    <p className="mt-1 text-center text-[11px] text-gray-500">Reserva no carrinho, sem bloqueio de estoque.</p>
     </div>
   );
 };
