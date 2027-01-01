@@ -45,7 +45,7 @@ export default function Checkout() {
 
   async function proceed() {
     if (inFlight.current || !order) return;
-    if (payment === "pix" && cpf.length !== 11) { setMessage("Informe os 11 dígitos do CPF."); return; }
+    if (payment === "pix" && cpf.replace(/\D/g, "").length !== 11) { setMessage("Informe os 11 dígitos do CPF."); return; }
     inFlight.current = true;
     setLoading(true);
     setMessage("");
@@ -150,6 +150,7 @@ export default function Checkout() {
     if (currentStep === 1) {
       if (name.trim().length < 2) issues.name = "Informe seu nome completo.";
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) issues.email = "Confira o e-mail.";
+      if (cpf.replace(/\D/g, "").length !== 11) issues.cpf = "Informe os 11 dígitos do CPF.";
       if (phone.replace(/\D/g,"").length < 10) issues.phone = "Inclua o DDD.";
     } else {
       if (address.cep.length !== 9) issues.cep = "Confira o CEP.";
@@ -241,7 +242,11 @@ export default function Checkout() {
               <div className="p-4 md:p-6">
                 {currentStep === 1 && (
                   <PersonalDataStep
-                    name={name} email={email} phone={phone}
+                    name={name} email={email} phone={phone} cpf={cpf}
+                    onCpfChange={value => {
+                      setCpf(value.replace(/\D/g, "").slice(0, 11).replace(/^(\d{3})(\d)/, "$1.$2").replace(/(\.\d{3})(\d)/, "$1.$2").replace(/(\.\d{3}\.\d{3})(\d)/, "$1-$2"));
+                      errors(prev => ({ ...prev, cpf: "" }));
+                    }}
                     errors={fieldErrors} onChange={handlePersonalChange} onContinue={handleNextStep}
                   />
                 )}
@@ -280,10 +285,7 @@ export default function Checkout() {
             <p className="flex justify-between">Frete<span>{order.freight ? money(order.freight) : "Grátis"}</span></p>
             <p className="border-t pt-3 flex justify-between text-xl font-bold">Total<output>{money(order.amount)}</output></p>
           </div>
-          {payment === "pix" ? <label className="block font-medium">CPF do comprador
-            <input value={cpf} onChange={event => setCpf(event.target.value.replace(/\D/g, "").slice(0, 11))}
-              inputMode="numeric" autoComplete="off" className="mt-1 block w-full rounded-md border p-3" disabled={loading}/>
-          </label> : <p>Confira o endereço de entrega e o valor na Beehive antes de pagar.</p>}
+          {payment === "credit_card" && <p>Confira o endereço de entrega e o valor na Beehive antes de pagar.</p>}
           <button disabled={loading} onClick={proceed} className="bg-[#976e2d] text-white rounded-xl w-full py-4 font-semibold disabled:opacity-60 flex justify-center items-center gap-2">
             {payment === "pix" ? (loading ? "Gerando Pix…" : "Gerar Pix") : (loading ? "Abrindo a Beehive…" : "Continuar na Beehive")}
             {payment === "credit_card" && <ExternalLink size={17}/>}

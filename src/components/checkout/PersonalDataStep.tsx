@@ -8,6 +8,8 @@ export interface PersonalDataStepProps {
   name: string;
   email: string;
   phone: string;
+  cpf: string;
+  onCpfChange: (value: string) => void;
   errors: Record<string, string>;
   onChange: (field: "name" | "email" | "phone", value: string) => void;
   onContinue: () => void;
@@ -25,6 +27,8 @@ export const PersonalDataStep = ({
   name,
   email,
   phone,
+  cpf,
+  onCpfChange,
   errors,
   onChange,
   onContinue,
@@ -65,7 +69,13 @@ export const PersonalDataStep = ({
           {errors.email && <p className="text-[10px] text-red-500">{errors.email}</p>}
         </div>
 
-        <div>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-1">
+            <label className={labelClass} htmlFor="luna-cpf">CPF</label>
+            <Input id="luna-cpf" inputMode="numeric" autoComplete="off" placeholder="000.000.000-00"
+              value={cpf} onChange={event => onCpfChange(event.target.value)} className={fieldClass(!!errors.cpf)} />
+            {errors.cpf && <p className="text-[10px] text-red-500">{errors.cpf}</p>}
+          </div>
           <div className="space-y-1">
             <label className={labelClass} htmlFor="luna-phone">Celular</label>
             <Input
