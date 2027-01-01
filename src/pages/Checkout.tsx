@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
 import { Link } from "react-router-dom";
 import { CreditCard, ExternalLink, QrCode } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
@@ -21,6 +22,9 @@ export default function Checkout() {
   const [shipping, ship] = useState<Shipping>("pac");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
+  const [pix, setPix] = useState<{ qrCode: string; amount: number; orderId: string } | null>(null);
+  const [cpf, setCpf] = useState("");
+  const [copied, setCopied] = useState(false);
   const inFlight = useRef(false);
   const coupon = couponApplied ? couponCode : "";
   const selection = items.map(({ id, quantity, size, color }) => ({ id, quantity, size, color }));
@@ -41,6 +45,7 @@ export default function Checkout() {
 
   async function proceed() {
     if (inFlight.current || !order) return;
+    if (payment === "pix" && cpf.length !== 11) { setMessage("Informe os 11 dígitos do CPF."); return; }
     inFlight.current = true;
     setLoading(true);
     setMessage("");
@@ -48,12 +53,18 @@ export default function Checkout() {
     pending.current = controller;
     const timer = window.setTimeout(() => controller.abort(), 18000);
     try {
-      const response = await fetch("/api/checkout", {
+      const response = await fetch(payment === "pix" ? "/api/pix" : "/api/checkout", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body, signal: controller.signal, redirect: "error", credentials: "omit",
+        body: payment === "pix" ? JSON.stringify({ ...JSON.parse(body), person, address, cpf }) : body,
+        signal: controller.signal, redirect: "error", credentials: "omit",
       });
       const result = await response.json();
-      const url = response.ok && hostedUrl(result.url);
+      if (payment === "pix" && response.ok && typeof result.qrCode === "string" && result.amount === order.amount && !controller.signal.aborted) {
+        setPix(result);
+        window.scrollTo(0, 0);
+        return;
+      }
+      const url = payment === "credit_card" && response.ok && hostedUrl(result.url);
       if (url && !controller.signal.aborted) {
         window.location.assign(url);
         return;
@@ -64,7 +75,7 @@ export default function Checkout() {
       }
       throw Error();
     } catch {
-      setMessage("Não foi possível abrir a página da Beehive. Nenhum pagamento foi feito aqui. Tente novamente mais tarde.");
+      setMessage(payment === "pix" ? "Não foi possível gerar o Pix. Confira os dados e tente novamente." : "Não foi possível abrir a página da Beehive. Tente novamente mais tarde.");
     } finally {
       window.clearTimeout(timer);
       inFlight.current = false;
@@ -150,6 +161,42 @@ export default function Checkout() {
     if (Object.keys(issues).length) return errors(issues);
     setCurrentStep(currentStep + 1);
   }
+  if (pix) return (
+    <div className="min-h-screen flex flex-col bg-[#F9F6F1]">
+      <LunaAdviceBar />
+      <LunaHeader />
+      <main className="flex-1 container max-w-lg mx-auto px-4 py-6 space-y-4">
+        <div className="text-center space-y-2">
+          <QrCode size={36} className="mx-auto text-[#15202D]" />
+          <h1 className="text-lg font-bold text-gray-900">PIX gerado com sucesso!</h1>
+          <p className="text-xl font-bold text-[#15202D]">{money(pix.amount)}</p>
+          <p className="text-xs text-gray-600">Escaneie o QR Code ou copie o código abaixo.</p>
+        </div>
+        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-5 space-y-4">
+          <div className="flex justify-center">
+            <div className="rounded-xl border-2 border-[#C2A063]/30 p-3">
+              <QRCodeSVG value={pix.qrCode} size={200} level="M" title="QR Code do Pix" />
+            </div>
+          </div>
+          <textarea readOnly aria-label="Pix Copia e Cola" value={pix.qrCode} className="w-full rounded-lg border bg-gray-50 p-3 text-xs font-mono" />
+          <button type="button" className="w-full rounded-md bg-[#15202D] py-4 font-bold text-white uppercase"
+            onClick={async () => {
+              try { await navigator.clipboard.writeText(pix.qrCode); setCopied(true); }
+              catch { setMessage("Selecione e copie o código no campo acima."); }
+            }}>
+            {copied ? "Código copiado!" : "Copiar código Pix"}
+          </button>
+          {message && <p role="status" className="text-sm">{message}</p>}
+        </div>
+        <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-2 text-sm">
+          <h2 className="font-bold">Como pagar com Pix</h2>
+          <p>Abra o app do seu banco e escolha Pix. Escaneie o QR Code ou use Pix Copia e Cola. Confira o valor e confirme.</p>
+          <p className="text-xs text-gray-600">Pedido {pix.orderId}</p>
+        </div>
+      </main>
+    </div>
+  );
+
   if (!order) return <main className="p-8 text-center space-y-4">
     <LunaHeader/>
     <p>{items.length ? "Confira as opções dos produtos no carrinho." : "Seu carrinho está vazio."}</p>
@@ -233,9 +280,13 @@ export default function Checkout() {
             <p className="flex justify-between">Frete<span>{order.freight ? money(order.freight) : "Grátis"}</span></p>
             <p className="border-t pt-3 flex justify-between text-xl font-bold">Total<output>{money(order.amount)}</output></p>
           </div>
-          <p>Confira o endereço de entrega e o valor na Beehive antes de pagar.</p>
+          {payment === "pix" ? <label className="block font-medium">CPF do comprador
+            <input value={cpf} onChange={event => setCpf(event.target.value.replace(/\D/g, "").slice(0, 11))}
+              inputMode="numeric" autoComplete="off" className="mt-1 block w-full rounded-md border p-3" disabled={loading}/>
+          </label> : <p>Confira o endereço de entrega e o valor na Beehive antes de pagar.</p>}
           <button disabled={loading} onClick={proceed} className="bg-[#976e2d] text-white rounded-xl w-full py-4 font-semibold disabled:opacity-60 flex justify-center items-center gap-2">
-            {loading ? "Abrindo a Beehive…" : "Continuar na Beehive"}<ExternalLink size={17}/>
+            {payment === "pix" ? (loading ? "Gerando Pix…" : "Gerar Pix") : (loading ? "Abrindo a Beehive…" : "Continuar na Beehive")}
+            {payment === "credit_card" && <ExternalLink size={17}/>}
           </button>
           {message && <p role="alert" className="text-red-800">{message}</p>}
           <p className="text-xs text-center text-slate-600">Compra única, sem assinatura ou cobrança automática.</p>
