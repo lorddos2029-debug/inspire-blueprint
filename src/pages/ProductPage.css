@@ -21,7 +21,7 @@ body:has(.photo-zoom[open]) { overflow: hidden; }
   --soft: #5d655f;
   --gutter: 16px;
   --store-bar-height: 80px;
-  --header-height: calc(26px + var(--store-bar-height) + 1px);
+  --header-height: calc(7.8477vw + var(--store-bar-height) + 1px);
   font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   color: var(--ink);
   background: white;
@@ -30,27 +30,10 @@ body:has(.photo-zoom[open]) { overflow: hidden; }
 .product-store :is(a, button):focus-visible { outline: 2px solid var(--sand); outline-offset: 2px; }
 .product-store :is(#avaliacoes, #variant-selector) { scroll-margin-top: calc(var(--header-height) + 12px); }
 .product-header { position: sticky; top: 0; z-index: 40; color: var(--ink); background: white; border-bottom: 1px solid var(--line); }
-.product-header .announcement {
-  height: 26px;
-  color: white;
-  background: var(--ink);
-  display: flex;
-  align-items: center;
-  overflow: hidden;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: .13em;
-  text-transform: uppercase;
-}
-.product-header .announcement div { display: flex; width: max-content; flex: none; }
-.product-header .announcement span { display: flex; align-items: center; gap: 14px; padding-right: 14px; white-space: nowrap; }
-.product-header .announcement i { background: var(--sand); width: 14px; height: 2px; transform: skewX(-28deg); }
+.product-header .product-promo-banner { display: block; width: 100%; height: auto; }
 @media (prefers-reduced-motion: no-preference) {
-  .product-header .announcement div { animation: product-belt 32s linear infinite; }
-  .product-header .announcement:hover div { animation-play-state: paused; }
   .product-gallery .thumbs { scroll-behavior: smooth; }
 }
-@keyframes product-belt { to { transform: translateX(-50%); } }
 .store-bar, .product-content {
   width: min(100%, 600px);
   margin: auto;

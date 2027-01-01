@@ -44,13 +44,8 @@ const Header = ({ productPage = false }: { productPage?: boolean }) => {
   if (productPage) {
     return (
       <header className="product-header" onKeyDown={(e) => { if (e.key === "Escape") setMobileMenuOpen(false); }}>
-        <div className="announcement" aria-label="Frete grátis para todo o Brasil e 5% de desconto no Pix">
-          <div aria-hidden="true">
-            {Array.from({ length: 12 }, (_, i) => (
-              <span key={i}>BelaCasa<i />Frete grátis para todo o Brasil<i />5% OFF no Pix<i /></span>
-            ))}
-          </div>
-        </div>
+        <img className="product-promo-banner" src="/banner-ofertas-ano-novo.png" width={1287} height={101}
+          alt="Ofertas de Ano Novo. Frete grátis e 5% OFF no Pix. Aproveite!" />
         <div className="store-bar">
           <button aria-label={mobileMenuOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={mobileMenuOpen}
             aria-controls="product-menu" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
