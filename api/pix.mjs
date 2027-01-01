@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 import { isIP } from "node:net";
 import { quote } from "../src/data/checkout.ts";
 
@@ -86,7 +86,9 @@ export default async function pix(req, res) {
     charged = runningTotal;
     return { title: line.label, unitPrice, quantity: 1, tangible: true };
   });
-  const shop = "https://belacasaoficial.online";
+  const shop = "https://www.belacasaoficial.online";
+  const signature = createHmac("sha256", key).update("purchase:" + orderId).digest("hex");
+  const postbackUrl = shop + "/api/beehive-events?order=" + orderId + "&signature=" + signature;
   try {
     const response = await fetch(endpoint, {
       method: "POST", redirect: "error", signal: AbortSignal.timeout(12000),
@@ -94,7 +96,7 @@ export default async function pix(req, res) {
       body: JSON.stringify({
         amount, paymentMethod: method,
         ...(method === "pix" ? { pix: { expiresInSeconds: 3600 } } : { installments, card: { hash: cardHash } }),
-        customer, items, ip, externalRef: orderId,
+        customer, items, ip, externalRef: orderId, postbackUrl,
         shipping: { address, fee: cart.freight },
         metadata: { provider: "BelaCasa", user_email: customer.email, order_id: orderId, checkout_url: shop + "/checkout", shop_url: shop },
       }),
