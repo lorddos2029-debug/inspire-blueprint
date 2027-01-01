@@ -1,16 +1,44 @@
 {
   "functions": {
-    "api/pix.mjs": { "includeFiles": "src/data/{checkout,products,categoryProducts,standaloneProducts}.ts" },
-    "api/checkout.mjs": { "includeFiles": "src/data/{checkout,products,categoryProducts,standaloneProducts}.ts" }
+    "api/pix.mjs": {
+      "includeFiles": "{src/data/{checkout,products,categoryProducts,standaloneProducts}.ts,src/lib/installments.ts}"
+    },
+    "api/checkout.mjs": {
+      "includeFiles": "src/data/{checkout,products,categoryProducts,standaloneProducts}.ts"
+    }
   },
   "headers": [
-    { "source": "/(.*)", "headers": [
-      { "key": "Referrer-Policy", "value": "no-referrer" },
-      { "key": "X-Content-Type-Options", "value": "nosniff" },
-      { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'" }
-    ] }
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
+    },
+    {
+      "source": "/checkout",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "script-src 'self' https://api.conta.paybeehive.com.br; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+        }
+      ]
+    }
   ],
   "rewrites": [
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    {
+      "source": "/checkout",
+      "destination": "/checkout.html"
+    },
+    {
+      "source": "/((?!api/|checkout\\.html$).*)",
+      "destination": "/index.html"
+    }
   ]
 }

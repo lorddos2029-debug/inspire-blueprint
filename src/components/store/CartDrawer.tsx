@@ -3,11 +3,9 @@ import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Minus, Plus, X } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
-import { useNavigate } from "react-router-dom";
 
 const CartDrawer = () => {
   const { items, updateQuantity, removeItem, totalPrice, isCartOpen, setIsCartOpen } = useCart();
-  const navigate = useNavigate();
 
   const formatPrice = (value: number) =>
     value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -115,7 +113,7 @@ const CartDrawer = () => {
                   className="w-full h-12 text-sm font-bold tracking-wider rounded-full bg-primary hover:bg-primary/90 text-primary-foreground"
                   onClick={() => {
                     setIsCartOpen(false);
-                    navigate("/checkout");
+                    window.location.assign("/checkout");
                   }}
                 >
                   FINALIZAR COMPRA

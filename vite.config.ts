@@ -21,6 +21,7 @@ export default defineConfig(({ mode }) => ({
     },
     dedupe: ["react", "react-dom"],
   },
+  build: { rollupOptions: { input: { main: "index.html", checkout: "checkout.html" } } },
   optimizeDeps: {
     include: ["react", "react-dom", "@tanstack/react-query"],
   },

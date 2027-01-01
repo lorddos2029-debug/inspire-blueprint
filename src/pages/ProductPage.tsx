@@ -1,6 +1,7 @@
+import { flushSync } from "react-dom";
 import { pixPrice } from "@/data/checkout";
 import { useState, useEffect } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { toast } from "sonner";
 import { products, type Product } from "@/data/products";
 import { productCategories } from "@/data/categoryProducts";
@@ -80,7 +81,6 @@ const ProductView = ({ slug }: { slug?: string }) => {
   const mainProduct = [...products].reverse().find((p) => p.slug === slug);
   const product: Product | undefined = mainProduct || fallbackProducts.find((p) => p.slug === slug);
   const { addItem } = useCart();
-  const navigate = useNavigate();
   const [selectedImage, setSelectedImage] = useState(0);
   const [missingPhotos, setMissingPhotos] = useState<string[]>([]);
   const [selectedSize, setSelectedSize] = useState<string | null>(
@@ -110,7 +110,9 @@ const ProductView = ({ slug }: { slug?: string }) => {
   ) => {
     const amount = Math.max(1, quantity);
     for (let i = 0; i < amount; i += 1) {
-      addItem(item, { silent: options?.silent || i < amount - 1 });
+      const add = () => addItem(item, { silent: options?.silent || i < amount - 1 });
+      if (options?.silent) flushSync(add);
+      else add();
     }
   };
 
@@ -209,7 +211,7 @@ const ProductView = ({ slug }: { slug?: string }) => {
         size: description,
         color: picks.map((p) => product.colorVariants?.[p.color!]?.label).join(" + "),
       }, { silent: goToCheckout });
-      if (goToCheckout) navigate("/checkout");
+      if (goToCheckout) window.location.assign("/checkout");
       return;
     }
 
@@ -254,7 +256,7 @@ const ProductView = ({ slug }: { slug?: string }) => {
       color: selectedColorLabel,
     }, { silent: goToCheckout });
 
-    if (goToCheckout) navigate("/checkout");
+    if (goToCheckout) window.location.assign("/checkout");
   };
 
   const offer = (

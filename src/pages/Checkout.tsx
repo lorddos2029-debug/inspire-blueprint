@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Link } from "react-router-dom";
-import { CreditCard, ExternalLink, QrCode } from "lucide-react";
+import { CreditCard, QrCode } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
-import { hostedUrl, quote, type Payment, type Shipping } from "@/data/checkout";
+import { quote, type Payment, type Shipping } from "@/data/checkout";
 
+import { computeInstallments } from "@/lib/installments";
+import { tokenizeCard } from "@/lib/beehiveCard";
 import { cn } from "@/lib/utils";
 import { PersonalDataStep } from "@/components/checkout/PersonalDataStep";
 import { ShippingStep } from "@/components/checkout/ShippingStep";
@@ -25,6 +27,12 @@ export default function Checkout() {
   const [pix, setPix] = useState<{ qrCode: string; amount: number; orderId: string } | null>(null);
   const [cpf, setCpf] = useState("");
   const [copied, setCopied] = useState(false);
+  const [installments, setInstallments] = useState(1);
+  const [cardResult, setCardResult] = useState<{ status: string; orderId: string } | null>(null);
+  const cardNumber = useRef<HTMLInputElement>(null);
+  const cardName = useRef<HTMLInputElement>(null);
+  const cardExpiry = useRef<HTMLInputElement>(null);
+  const cardCvv = useRef<HTMLInputElement>(null);
   const inFlight = useRef(false);
   const coupon = couponApplied ? couponCode : "";
   const selection = items.map(({ id, quantity, size, color }) => ({ id, quantity, size, color }));
@@ -32,7 +40,9 @@ export default function Checkout() {
     try { return quote(selection, payment, shipping, coupon); }
     catch { return null; }
   })();
-  const body = JSON.stringify({ items: selection, payment, shipping, coupon, expectedAmount: order?.amount });
+  const options = computeInstallments((order?.amount ?? 0) / 100);
+  const paymentAmount = payment === "credit_card" ? Math.round(options[installments - 1].total * 100) : order?.amount ?? 0;
+  const body = JSON.stringify({ items: selection, payment, shipping, coupon, expectedAmount: paymentAmount });
   const pending = useRef<AbortController | null>(null);
   useEffect(() => {
     const restore = () => { inFlight.current = false; setLoading(false); };
@@ -51,11 +61,35 @@ export default function Checkout() {
     setMessage("");
     const controller = new AbortController();
     pending.current = controller;
-    const timer = window.setTimeout(() => controller.abort(), 18000);
+    let timer: number | undefined;
+    let submitted = false;
     try {
-      const response = await fetch(payment === "pix" ? "/api/pix" : "/api/checkout", {
+      let cardHash: string | undefined;
+      if (payment === "credit_card") {
+        if (document.documentElement.dataset.checkout !== "isolated") throw Error("checkout");
+        const number = cardNumber.current?.value.replace(/\D/g, "") ?? "";
+        const holderName = cardName.current?.value.trim() ?? "";
+        const expiry = cardExpiry.current?.value.replace(/\D/g, "") ?? "";
+        const cvv = cardCvv.current?.value ?? "";
+        const expMonth = Number(expiry.slice(0, 2));
+        const expYear = expiry.length === 4 ? 2000 + Number(expiry.slice(2)) : Number(expiry.slice(2));
+        const now = new Date();
+        if (!/^\d{13,19}$/.test(number) || !holderName || ![4, 6].includes(expiry.length) ||
+            expMonth < 1 || expMonth > 12 || new Date(expYear, expMonth) <= now || !/^\d{3,4}$/.test(cvv)) {
+          setMessage("Confira número, titular, validade e CVV.");
+          return;
+        }
+        cardHash = await tokenizeCard({ number, holderName, expMonth, expYear, cvv }, paymentAmount, installments);
+        if (cardNumber.current) cardNumber.current.value = "";
+        if (cardExpiry.current) cardExpiry.current.value = "";
+        if (cardCvv.current) cardCvv.current.value = "";
+      }
+      if (controller.signal.aborted) return;
+      timer = window.setTimeout(() => controller.abort(), 18000);
+      submitted = true;
+      const response = await fetch("/api/pix", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: payment === "pix" ? JSON.stringify({ ...JSON.parse(body), person, address, cpf }) : body,
+        body: JSON.stringify({ ...JSON.parse(body), person, address, cpf, ...(cardHash && { cardHash, installments }) }),
         signal: controller.signal, redirect: "error", credentials: "omit",
       });
       const result = await response.json();
@@ -64,18 +98,24 @@ export default function Checkout() {
         window.scrollTo(0, 0);
         return;
       }
-      const url = payment === "credit_card" && response.ok && hostedUrl(result.url);
-      if (url && !controller.signal.aborted) {
-        window.location.assign(url);
+      if (payment === "credit_card" && response.ok && result.orderId) {
+        if (result.status === "refused") { setMessage("Cartão recusado. Confira os dados ou tente outro cartão."); return; }
+        setCardResult(result);
+        window.scrollTo(0, 0);
         return;
       }
       if (response.status === 409 || response.status === 400) {
         setMessage("Revise os itens e atualize o carrinho antes de continuar.");
         return;
       }
+      if (payment === "pix" && result.error === "provider") {
+        setMessage("A Beehive não conseguiu gerar o Pix. Tente novamente em instantes.");
+        return;
+      }
       throw Error();
     } catch {
-      setMessage(payment === "pix" ? "Não foi possível gerar o Pix. Confira os dados e tente novamente." : "Não foi possível abrir a página da Beehive. Tente novamente mais tarde.");
+      setMessage(payment === "pix" ? "Não foi possível gerar o Pix. Confira os dados e tente novamente." : submitted ? "Não foi possível confirmar o status do cartão. Consulte o atendimento antes de tentar novamente." : "Não foi possível autenticar o cartão. Confira os dados e tente novamente.");
+      if (payment === "credit_card" && submitted) setCardResult({ status: "unknown", orderId: "" });
     } finally {
       window.clearTimeout(timer);
       inFlight.current = false;
@@ -162,6 +202,18 @@ export default function Checkout() {
     if (Object.keys(issues).length) return errors(issues);
     setCurrentStep(currentStep + 1);
   }
+  if (cardResult) return (
+    <div className="min-h-screen bg-[#F9F6F1]">
+      <LunaHeader />
+      <main className="mx-auto max-w-lg p-6 space-y-3">
+        <h1 className="text-xl font-bold">{cardResult.status === "paid" ? "Pagamento aprovado" : "Pagamento aguardando confirmação"}</h1>
+        {cardResult.orderId && <p>Pedido {cardResult.orderId}</p>}
+        {message && <p role="status">{message}</p>}
+        <Link to="/" className="underline">Voltar à loja</Link>
+      </main>
+    </div>
+  );
+
   if (pix) return (
     <div className="min-h-screen flex flex-col bg-[#F9F6F1]">
       <LunaAdviceBar />
@@ -283,12 +335,36 @@ export default function Checkout() {
             {order.discount > 0 && <p className="flex justify-between">Cupom {coupon}<span>− {money(order.discount)}</span></p>}
             {order.pixDiscount > 0 && <p className="flex justify-between">Desconto Pix<span>− {money(order.pixDiscount)}</span></p>}
             <p className="flex justify-between">Frete<span>{order.freight ? money(order.freight) : "Grátis"}</span></p>
-            <p className="border-t pt-3 flex justify-between text-xl font-bold">Total<output>{money(order.amount)}</output></p>
+            <p className="border-t pt-3 flex justify-between text-xl font-bold">Total<output>{money(paymentAmount)}</output></p>
           </div>
-          {payment === "credit_card" && <p>Confira o endereço de entrega e o valor na Beehive antes de pagar.</p>}
-          <button disabled={loading} onClick={proceed} className="bg-[#976e2d] text-white rounded-xl w-full py-4 font-semibold disabled:opacity-60 flex justify-center items-center gap-2">
-            {payment === "pix" ? (loading ? "Gerando Pix…" : "Gerar Pix") : (loading ? "Abrindo a Beehive…" : "Continuar na Beehive")}
-            {payment === "credit_card" && <ExternalLink size={17}/>}
+          {payment === "credit_card" && document.documentElement.dataset.checkout === "isolated" && <fieldset disabled={loading} className="space-y-3">
+            <legend className="font-semibold">Dados do cartão</legend>
+            <label className="block">Número do cartão
+              <input ref={cardNumber} name="card-number" autoComplete="cc-number" inputMode="numeric" maxLength={23} className="mt-1 block w-full rounded-md border p-3" />
+            </label>
+            <label className="block">Nome no cartão
+              <input ref={cardName} autoComplete="cc-name" maxLength={120} className="mt-1 block w-full rounded-md border p-3" />
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              <label>Validade (MM/AA)
+                <input ref={cardExpiry} inputMode="numeric" autoComplete="cc-exp" maxLength={7} className="mt-1 block w-full rounded-md border p-3" />
+              </label>
+              <label>CVV
+                <input ref={cardCvv} type="password" inputMode="numeric" autoComplete="cc-csc" maxLength={4} className="mt-1 block w-full rounded-md border p-3" />
+              </label>
+            </div>
+            <label className="block">Parcelamento
+              <select value={installments} onChange={event => setInstallments(Number(event.target.value))} className="mt-1 block w-full rounded-md border p-3">
+                {options.map(option => <option key={option.n} value={option.n}>
+                  {option.n}x de {money(Math.round(option.installmentValue * 100))} {option.hasInterest ? "com juros" : "sem juros"}
+                </option>)}
+              </select>
+            </label>
+            {installments > 3 && <p>Juros de 2,99% ao mês. Total parcelado de {money(paymentAmount)}.</p>}
+          </fieldset>}
+          {payment === "credit_card" && document.documentElement.dataset.checkout !== "isolated" && <a href="/checkout" className="block underline">Reabrir checkout para pagar com cartão</a>}
+          <button disabled={loading || (payment === "credit_card" && document.documentElement.dataset.checkout !== "isolated")} onClick={proceed} className="bg-[#976e2d] text-white rounded-xl w-full py-4 font-semibold disabled:opacity-60 flex justify-center items-center gap-2">
+            {payment === "pix" ? (loading ? "Gerando Pix…" : "Gerar Pix") : (loading ? "Processando…" : "Pagar com cartão")}
           </button>
           {message && <p role="alert" className="text-red-800">{message}</p>}
           <p className="text-xs text-center text-slate-600">Compra única, sem assinatura ou cobrança automática.</p>
@@ -301,7 +377,7 @@ export default function Checkout() {
           </div>
           <div className="order-1 md:order-2 min-w-0">
             <LunaCartSummary showShipping={address.cep.length === 9} items={items} subtotal={order.subtotal/100} shippingCost={order.freight/100}
-              couponDiscount={order.discount/100} pixDiscount={order.pixDiscount/100} total={order.amount/100}/>
+              couponDiscount={order.discount/100} pixDiscount={order.pixDiscount/100} total={paymentAmount/100}/>
             {currentStep === 3 && <div className="p-4 text-sm bg-white rounded-xl border mt-3 max-w-sm break-words">
               <strong>Conferir entrega</strong>
               <p>{name} · {phone}</p><p>{email}</p>

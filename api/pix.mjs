@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 import { isIP } from "node:net";
 import { quote } from "../src/data/checkout.ts";
 
+import { computeInstallments } from "../src/lib/installments.ts";
+
 const endpoint = "https://api.conta.paybeehive.com.br/v1/transactions";
 const hits = new Map();
 function limited(ip) {
@@ -19,7 +21,8 @@ function field(value, limit = 120) {
 }
 export default async function pix(req, res) {
   res.setHeader("Cache-Control", "no-store");
-  const fail = (code) => res.status(code).json({ error: "pix" });
+  const fail = (code, error = "pix") => res.status(code).json({ error });
+  if (req.method === "GET") return res.status(200).json({ publicKey: process.env.BEEHIVE_PUBLIC_KEY ?? "" });
   if (req.method !== "POST") return fail(405);
   const origin = "https://" + req.headers.host;
   if (req.headers.origin !== origin ||
@@ -31,11 +34,24 @@ export default async function pix(req, res) {
   if (limited(ip)) return fail(429);
   const key = process.env.BEEHIVE_SECRET_KEY?.trim();
   if (!key) return fail(503);
-  let cart, customer, address;
+  let cart, customer, address, cardHash, installments, amount;
+  let method = "pix";
   try {
     const data = req.body;
-    cart = quote(data.items, "pix", data.shipping, data.coupon);
-    if (cart.amount !== data.expectedAmount) return fail(409);
+    if (data.payment !== undefined && !["pix", "credit_card"].includes(data.payment)) return fail(400);
+    method = data.payment ?? "pix";
+    cart = quote(data.items, method, data.shipping, data.coupon);
+    amount = cart.amount;
+    if (method === "credit_card") {
+      const allowed = ["items", "shipping", "coupon", "expectedAmount", "person", "cpf", "address", "payment", "cardHash", "installments"];
+      if (Object.keys(data).some(key => !allowed.includes(key))) return fail(400);
+      cardHash = field(data.cardHash, 4096);
+      installments = data.installments;
+      if (!/^bhp_tok_[A-Za-z0-9_-]{12,}$/.test(cardHash) ||
+          !Number.isInteger(installments) || installments < 1 || installments > 12) return fail(400);
+      amount = Math.round(computeInstallments(cart.amount / 100)[installments - 1].total * 100);
+    }
+    if (amount !== data.expectedAmount) return fail(409);
     const name = field(data.person.name);
     const email = field(data.person.email, 254);
     const phone = field(data.person.phone, 24).replace(/\D/g, "");
@@ -53,7 +69,7 @@ export default async function pix(req, res) {
     customer = { name, email, phone: "+55" + phone, document: { type: "cpf", number: cpf }, address };
   } catch { return fail(400); }
   const orderId = randomUUID();
-  const itemTotal = cart.amount - cart.freight;
+  const itemTotal = amount - cart.freight;
   // Distribute discounts in centavos so the items and freight match the charged total.
   let subtotal = 0;
   let charged = 0;
@@ -70,16 +86,28 @@ export default async function pix(req, res) {
       method: "POST", redirect: "error", signal: AbortSignal.timeout(12000),
       headers: { Authorization: "Basic " + Buffer.from(key + ":x").toString("base64"), "Content-Type": "application/json" },
       body: JSON.stringify({
-        amount: cart.amount, paymentMethod: "pix", pix: { expiresInSeconds: 3600 },
+        amount, paymentMethod: method,
+        ...(method === "pix" ? { pix: { expiresInSeconds: 3600 } } : { installments, card: { hash: cardHash } }),
         customer, items, ip, externalRef: orderId,
         shipping: { address, fee: cart.freight },
         metadata: { provider: "BelaCasa", user_email: customer.email, order_id: orderId, checkout_url: shop + "/checkout", shop_url: shop },
       }),
     });
-    if (!response.ok) return fail(502);
+    if (!response.ok) {
+      console.warn("Beehive transaction rejected", { method, status: response.status });
+      return fail(502, "provider");
+    }
     const result = await response.json();
-    const qrCode = result.pix?.qrCode ?? result.qrCode;
-    if (typeof qrCode !== "string" || !/^000201[^\r\n]{30,1000}$/.test(qrCode)) return fail(502);
+    if (method === "credit_card") {
+      if (result.amount !== amount || !result.id || typeof result.status !== "string") return fail(502);
+      const status = result.status === "paid" ? "paid" : result.status === "refused" ? "refused" : "pending";
+      return res.status(200).json({ status, amount, orderId });
+    }
+    const qrCode = typeof result.pix === "string" ? result.pix : result.pix?.qrCode ?? result.qrCode;
+    if (typeof qrCode !== "string" || !/^000201[^\r\n]{30,1000}$/.test(qrCode)) {
+      console.warn("Beehive transaction returned without a Pix code");
+      return fail(502, "provider");
+    }
     const id = String(result.id ?? "");
     if (!/^[0-9a-z-]{1,80}$/i.test(id) || result.amount !== cart.amount) return fail(502);
     return res.status(200).json({ qrCode, amount: cart.amount, orderId });
