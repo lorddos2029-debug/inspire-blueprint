@@ -7,6 +7,7 @@ import { quote, type Payment, type Shipping } from "@/data/checkout";
 
 import { computeInstallments } from "@/lib/installments";
 import { tokenizeCard } from "@/lib/beehiveCard";
+import { getStoredUtmParams } from "@/hooks/useUtmCapture";
 import { cn } from "@/lib/utils";
 import { PersonalDataStep } from "@/components/checkout/PersonalDataStep";
 import { ShippingStep } from "@/components/checkout/ShippingStep";
@@ -85,11 +86,11 @@ export default function Checkout() {
         if (cardCvv.current) cardCvv.current.value = "";
       }
       if (controller.signal.aborted) return;
-      timer = window.setTimeout(() => controller.abort(), 18000);
+      timer = window.setTimeout(() => controller.abort(), 23000);
       submitted = true;
       const response = await fetch("/api/pix", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...JSON.parse(body), person, address, cpf, ...(cardHash && { cardHash, installments }) }),
+        body: JSON.stringify({ ...JSON.parse(body), person, address, cpf, tracking: getStoredUtmParams(), ...(cardHash && { cardHash, installments }) }),
         signal: controller.signal, redirect: "error", credentials: "omit",
       });
       const result = await response.json();

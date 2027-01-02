@@ -1,3 +1,4 @@
+import { sendUtmify, utmTracking } from "../server/utmify-order.mjs";
 import { createHmac, randomUUID } from "node:crypto";
 import { isIP } from "node:net";
 import { quote } from "../src/data/checkout.ts";
@@ -49,7 +50,7 @@ export default async function pix(req, res) {
     cart = quote(data.items, method, data.shipping, data.coupon);
     amount = cart.amount;
     if (method === "credit_card") {
-      const allowed = ["items", "shipping", "coupon", "expectedAmount", "person", "cpf", "address", "payment", "cardHash", "installments"];
+      const allowed = ["items", "shipping", "coupon", "expectedAmount", "person", "cpf", "address", "payment", "cardHash", "installments", "tracking"];
       if (Object.keys(data).some(key => !allowed.includes(key))) return fail(400);
       cardHash = field(data.cardHash, 4096);
       installments = data.installments;
@@ -87,8 +88,10 @@ export default async function pix(req, res) {
     return { title: line.label, unitPrice, quantity: 1, tangible: true };
   });
   const shop = "https://www.belacasaoficial.online";
-  const signature = createHmac("sha256", key).update("purchase:" + orderId).digest("hex");
-  const postbackUrl = shop + "/api/beehive-events?order=" + orderId + "&signature=" + signature;
+  const tracking = utmTracking(req.body.tracking);
+  const context = Buffer.from(JSON.stringify(tracking)).toString("base64url");
+  const signature = createHmac("sha256", key).update("purchase:" + orderId + ":" + context).digest("hex");
+  const postbackUrl = shop + "/api/beehive-events?order=" + orderId + "&signature=" + signature + "&utm=" + context;
   try {
     const response = await fetch(endpoint, {
       method: "POST", redirect: "error", signal: AbortSignal.timeout(12000),
@@ -130,6 +133,10 @@ export default async function pix(req, res) {
       console.warn("Beehive transaction returned without a Pix code");
       return fail(502, "provider");
     }
+    const notified = await sendUtmify({ ...result, amount: cart.amount, customer, items,
+      paymentMethod: "pix", createdAt: result.createdAt ?? new Date().toISOString(),
+    }, orderId, "waiting_payment", tracking);
+    if (!notified) console.warn("Pix created without UTMify pending acknowledgement");
     return res.status(200).json({ qrCode, amount: cart.amount, orderId });
   } catch { return fail(502); }
 }
