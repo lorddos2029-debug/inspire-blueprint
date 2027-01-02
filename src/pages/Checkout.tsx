@@ -339,7 +339,7 @@ export default function Checkout() {
                   <div className="space-y-4 text-sm">
           <fieldset disabled={loading} className="space-y-2">
             <legend className="text-lg font-semibold">Pagamento</legend>
-            <span className="inline-flex rounded-full bg-green-700 px-3 py-1 text-xs font-bold text-white">5% de desconto no Pix</span>
+            <div className="flex justify-center"><span className="inline-flex rounded-full bg-green-700 px-3 py-1 text-xs font-bold text-white">5% de desconto no Pix</span></div>
             <label className={option}>
               <input type="radio" name="metodo" className="accent-[#976e2d]" checked={payment === "pix"} onChange={() => pay("pix")}/>
               <QrCode size={20}/><span className="flex-1">Pix</span>
@@ -386,7 +386,6 @@ export default function Checkout() {
             {payment === "pix" ? (loading ? "Gerando Pix…" : "Finalizar compra") : (loading ? "Processando…" : "Pagar com cartão")}
           </button>
           {message && <p role="alert" className="text-red-800">{message}</p>}
-          <p className="text-xs text-center text-slate-600">Compra única, sem assinatura ou cobrança automática.</p>
 
           <button disabled={loading} type="button" className="w-full text-gray-600" onClick={() => setCurrentStep(2)}>Voltar para entrega</button>
                   </div>
