@@ -382,7 +382,7 @@ export default function Checkout() {
           </fieldset>}
           {payment === "credit_card" && document.documentElement.dataset.checkout !== "isolated" && <a href="/checkout" className="block underline">Reabrir checkout para pagar com cartão</a>}
           <button disabled={loading || (payment === "credit_card" && document.documentElement.dataset.checkout !== "isolated")} onClick={proceed} className="bg-[#976e2d] text-white rounded-xl w-full py-4 font-semibold disabled:opacity-60 flex justify-center items-center gap-2">
-            {payment === "pix" ? (loading ? "Gerando Pix…" : "Gerar Pix") : (loading ? "Processando…" : "Pagar com cartão")}
+            {payment === "pix" ? (loading ? "Gerando Pix…" : "Finalizar compra") : (loading ? "Processando…" : "Pagar com cartão")}
           </button>
           {message && <p role="alert" className="text-red-800">{message}</p>}
           <p className="text-xs text-center text-slate-600">Compra única, sem assinatura ou cobrança automática.</p>
