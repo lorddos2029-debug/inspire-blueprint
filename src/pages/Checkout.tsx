@@ -339,6 +339,7 @@ export default function Checkout() {
                   <div className="space-y-4 text-sm">
           <fieldset disabled={loading} className="space-y-2">
             <legend className="text-lg font-semibold">Pagamento</legend>
+            <span className="inline-flex rounded-full bg-green-700 px-3 py-1 text-xs font-bold text-white">5% de desconto no Pix</span>
             <label className={option}>
               <input type="radio" name="metodo" className="accent-[#976e2d]" checked={payment === "pix"} onChange={() => pay("pix")}/>
               <QrCode size={20}/><span className="flex-1">Pix</span>
