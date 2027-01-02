@@ -30,7 +30,21 @@ body:has(.photo-zoom[open]) { overflow: hidden; }
 .product-store :is(a, button):focus-visible { outline: 2px solid var(--sand); outline-offset: 2px; }
 .product-store :is(#avaliacoes, #variant-selector) { scroll-margin-top: calc(var(--header-height) + 12px); }
 .product-header { position: sticky; top: 0; z-index: 40; color: var(--ink); background: white; border-bottom: 1px solid var(--line); }
-.product-header .product-promo-banner { display: block; width: 100%; height: auto; }
+.product-header .product-promo-banner { position: relative; }
+.product-promo-banner img { display: block; width: 100%; height: auto; }
+.product-promo-shipping {
+  position: absolute;
+  inset: 0 23.3% 0 56.5%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(90deg, #103c2e, #0b3226);
+  color: white;
+  font-size: clamp(9px, 2.7vw, 56px);
+  font-weight: 900;
+  font-style: italic;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
 @media (prefers-reduced-motion: no-preference) {
   .product-gallery .thumbs { scroll-behavior: smooth; }
 }

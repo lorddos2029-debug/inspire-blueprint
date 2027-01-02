@@ -12,7 +12,7 @@ const faqs = [
   },
   {
     q: "Quais formas de pagamento vocês aceitam?",
-    a: "Aceitamos PIX (com 5% de desconto e aprovação imediata) e cartão de crédito em até 12x sem juros. Você conclui o pagamento no site da Beehive.",
+    a: "Aceitamos Pix e cartão de crédito. Você escolhe o meio de pagamento no checkout da loja.",
   },
   {
     q: "Como funciona a troca ou devolução?",

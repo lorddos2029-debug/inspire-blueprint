@@ -14,7 +14,7 @@ export const LunaAdviceBar = ({ storeName = "BelaCasa" }: LunaAdviceBarProps) =>
       <div className="container max-w-5xl mx-auto px-4 py-2 flex items-center justify-center gap-2 text-center">
         <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
         <p className="text-[11px] md:text-xs font-medium leading-tight">
-          {storeName} · Pagamento processado pela Beehive
+          {storeName} · Pagamento processado com segurança
         </p>
       </div>
     </div>

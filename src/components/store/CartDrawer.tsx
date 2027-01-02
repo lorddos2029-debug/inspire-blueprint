@@ -1,4 +1,3 @@
-import { pixPrice } from "@/data/checkout";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Minus, Plus, X } from "lucide-react";
@@ -10,10 +9,6 @@ const CartDrawer = () => {
   const formatPrice = (value: number) =>
     value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-  const pixDiscountLabel = "5%";
-  
-  // Calculate total preview with 5% PIX discount
-  const pixTotalPrice = pixPrice(Math.round(totalPrice * 100)) / 100;
 
   return (
     <Sheet open={isCartOpen} onOpenChange={setIsCartOpen}>
@@ -102,10 +97,6 @@ const CartDrawer = () => {
                 <div className="flex justify-between items-center">
                   <span className="text-sm font-bold text-foreground">TOTAL</span>
                   <span className="text-lg font-bold text-primary">{formatPrice(totalPrice)}</span>
-                </div>
-                <div className="flex justify-between items-center bg-primary/5 border border-primary/20 px-3 py-2 rounded-md">
-                  <span className="text-sm font-medium text-primary">{pixDiscountLabel} OFF no PIX</span>
-                  <span className="text-sm font-bold text-primary">{formatPrice(pixTotalPrice)}</span>
                 </div>
               </div>
               <div className="px-5 pb-5 pt-3 space-y-2">

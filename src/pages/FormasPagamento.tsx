@@ -10,7 +10,7 @@ const FormasPagamento = () => (
       <div className="space-y-4">
         <div className="p-4 border border-border rounded-lg">
           <h3 className="font-semibold text-foreground">PIX</h3>
-          <p className="text-muted-foreground">Pagamento instantâneo com 5% de desconto. Use o QR Code ou o código Pix na página da Beehive.</p>
+          <p className="text-muted-foreground">Use o QR Code ou o código Pix Copia e Cola gerado no checkout.</p>
         </div>
         <div className="p-4 border border-border rounded-lg">
           <h3 className="font-semibold text-foreground">Cartão de Crédito</h3>

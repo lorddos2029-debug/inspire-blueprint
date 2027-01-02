@@ -16,7 +16,7 @@ interface ProductCardProps {
 const formatPrice = (value: number) =>
   value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-/** Card no padrão Casa Prestige: troca de imagem no hover, preço no Pix */
+/** Card no padrão Casa Prestige: troca de imagem no hover */
 const ProductCard = ({ slug, name, price, originalPrice, image, hoverImage }: ProductCardProps) => {
   const [missingPhoto, setMissingPhoto] = useState(false);
   const [missingHover, setMissingHover] = useState(false);
@@ -24,7 +24,6 @@ const ProductCard = ({ slug, name, price, originalPrice, image, hoverImage }: Pr
   const discount = originalPrice
     ? Math.round(((originalPrice - price) / originalPrice) * 100)
     : 0;
-  const pixPrice = price * 0.95;
   const installments = price >= 100 ? (price >= 300 ? 5 : 2) : 0;
 
   return (
@@ -94,9 +93,6 @@ const ProductCard = ({ slug, name, price, originalPrice, image, hoverImage }: Pr
           </p>
         )}
 
-        <p className="text-xs font-semibold text-primary mt-1">
-          {formatPrice(pixPrice)} com Pix
-        </p>
       </div>
     </SafeLink>
   );

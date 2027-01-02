@@ -341,7 +341,7 @@ export default function Checkout() {
             <legend className="text-lg font-semibold">Pagamento</legend>
             <label className={option}>
               <input type="radio" name="metodo" className="accent-[#976e2d]" checked={payment === "pix"} onChange={() => pay("pix")}/>
-              <QrCode size={20}/><span className="flex-1">Pix</span><strong>5% de desconto</strong>
+              <QrCode size={20}/><span className="flex-1">Pix</span>
             </label>
             <label className={option}>
               <input type="radio" name="metodo" className="accent-[#976e2d]" checked={payment === "credit_card"} onChange={() => pay("credit_card")}/>
@@ -395,7 +395,8 @@ export default function Checkout() {
           </div>
           <div className="order-1 md:order-2 min-w-0">
             <LunaCartSummary showShipping={address.cep.length === 9} items={items} subtotal={order.subtotal/100} shippingCost={order.freight/100}
-              couponDiscount={order.discount/100} pixDiscount={order.pixDiscount/100} total={paymentAmount/100}/>
+              couponDiscount={order.discount/100} pixDiscount={currentStep === 3 ? order.pixDiscount / 100 : 0}
+              total={(currentStep === 3 ? paymentAmount : order.subtotal - order.discount + order.freight) / 100}/>
             {currentStep === 3 && <div className="p-4 text-sm bg-white rounded-xl border mt-3 max-w-sm break-words">
               <strong>Conferir entrega</strong>
               <p>{name} · {phone}</p><p>{email}</p>

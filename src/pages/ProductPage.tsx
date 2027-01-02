@@ -1,5 +1,4 @@
 import { flushSync } from "react-dom";
-import { pixPrice } from "@/data/checkout";
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -479,7 +478,7 @@ const ProductView = ({ slug }: { slug?: string }) => {
 
             <div className="payment-summary">
               <div>
-                <strong>{formatPrice(pixPrice(Math.round(currentPrice * 100)) / 100)} no Pix</strong>
+
                 <p>ou 12x de {formatPrice(currentPrice / 12)} no cartão</p>
               </div>
               <div className="quantity" role="group" aria-label="Quantidade">

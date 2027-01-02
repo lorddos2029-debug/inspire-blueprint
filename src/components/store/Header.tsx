@@ -44,8 +44,11 @@ const Header = ({ productPage = false }: { productPage?: boolean }) => {
   if (productPage) {
     return (
       <header className="product-header" onKeyDown={(e) => { if (e.key === "Escape") setMobileMenuOpen(false); }}>
-        <img className="product-promo-banner" src="/banner-ofertas-ano-novo.png" width={1287} height={101}
-          alt="Ofertas de Ano Novo. Frete grátis e 5% OFF no Pix. Aproveite!" />
+        <div className="product-promo-banner">
+          <img src="/banner-ofertas-ano-novo.png" width={1287} height={101}
+            alt="Ofertas de Ano Novo. Aproveite!" />
+          <span className="product-promo-shipping">Frete grátis</span>
+        </div>
         <div className="store-bar">
           <button aria-label={mobileMenuOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={mobileMenuOpen}
             aria-controls="product-menu" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
