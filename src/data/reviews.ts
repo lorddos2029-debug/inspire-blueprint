@@ -733,31 +733,31 @@ const wapReviews: Review[] = [
 const poolReviewPhoto = (number: number) => "/assets/products-bc/piscina-mor/avaliacao-" + number + ".webp";
 const poolReviews: Review[] = [
   {
-    name: "M** N**a", rating: 5, date: "2026-12-31", variant: "Padrão", incentivized: true,
+    name: "M** N**a", rating: 5, date: "2026-12-31", variant: "Padrão",
     image: poolReviewPhoto(5),
     text: "Super grande, material ótimo !\nComprem sem medo!",
   },
   {
-    name: "M**a O**a", rating: 5, date: "2026-12-30", variant: "Padrão", incentivized: true,
+    name: "M**a O**a", rating: 5, date: "2026-12-30", variant: "Padrão",
     text: "Qualidade do trabalho: Muito bom\nDesempenho: Maravilhos chegou antes do que eu esperava pensei que ia entra o ano novo sem minha piscina mas chegou hj ja estou preparando para encher para pelo desempenho muito satisfeita com o trabalho de vcs assim que eu montar vou tira foto e posta no tick tock ainda estou preparando o lugar para",
   },
   {
-    name: "a**o d** m** 👼 **", rating: 5, incentivized: true,
+    name: "a**o d** m** 👼 **", rating: 5,
     image: poolReviewPhoto(4),
     text: "Qualidade do trabalho: Material maravilhoso, a piscina é top ✨, amei e as crianças estão felizes 😍 super recomendo a compra Desempenho: Muito bom",
   },
   {
-    name: "T**2", rating: 5, date: "2026-12-23", variant: "Padrão", incentivized: true,
+    name: "T**2", rating: 5, date: "2026-12-23", variant: "Padrão",
     image: poolReviewPhoto(3),
     text: "Tamanho perfeito Piscina vem estruturada !",
   },
   {
-    name: "d**3", rating: 5, date: "2026-12-31", variant: "Padrão", incentivized: true,
+    name: "d**3", rating: 5, date: "2026-12-31", variant: "Padrão",
     image: poolReviewPhoto(2),
     text: "Me surpreendi no tamanho, quando comprei que ia ser um tamanho razoável, mas achei até que grande vendo pessoalmente. Gostei bastei e foi fácil de montar também",
   },
   {
-    name: "L**a V**a", rating: 5, incentivized: true,
+    name: "L**a V**a", rating: 5,
     image: poolReviewPhoto(1),
     text: "Excelente 👏😀👏😀👏 Chegou no prazo bem embalado e intacto. Amei minha aquisição. Super recomendo 😀. Parabéns a todos envolvidos 👏👏👏👏 gratidão",
   },
