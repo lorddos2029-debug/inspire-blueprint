@@ -730,6 +730,39 @@ const wapReviews: Review[] = [
   },
 ];
 
+const poolReviewPhoto = (number: number) => "/assets/products-bc/piscina-mor/avaliacao-" + number + ".webp";
+const poolReviews: Review[] = [
+  {
+    name: "M** N**a", rating: 5, date: "2026-12-31", variant: "Padrão", incentivized: true,
+    image: poolReviewPhoto(5),
+    text: "Super grande, material ótimo !\nComprem sem medo!",
+  },
+  {
+    name: "M**a O**a", rating: 5, date: "2026-12-30", variant: "Padrão", incentivized: true,
+    text: "Qualidade do trabalho: Muito bom\nDesempenho: Maravilhos chegou antes do que eu esperava pensei que ia entra o ano novo sem minha piscina mas chegou hj ja estou preparando para encher para pelo desempenho muito satisfeita com o trabalho de vcs assim que eu montar vou tira foto e posta no tick tock ainda estou preparando o lugar para",
+  },
+  {
+    name: "a**o d** m** 👼 **", rating: 5, incentivized: true,
+    image: poolReviewPhoto(4),
+    text: "Qualidade do trabalho: Material maravilhoso, a piscina é top ✨, amei e as crianças estão felizes 😍 super recomendo a compra Desempenho: Muito bom",
+  },
+  {
+    name: "T**2", rating: 5, date: "2026-12-23", variant: "Padrão", incentivized: true,
+    image: poolReviewPhoto(3),
+    text: "Tamanho perfeito Piscina vem estruturada !",
+  },
+  {
+    name: "d**3", rating: 5, date: "2026-12-31", variant: "Padrão", incentivized: true,
+    image: poolReviewPhoto(2),
+    text: "Me surpreendi no tamanho, quando comprei que ia ser um tamanho razoável, mas achei até que grande vendo pessoalmente. Gostei bastei e foi fácil de montar também",
+  },
+  {
+    name: "L**a V**a", rating: 5, incentivized: true,
+    image: poolReviewPhoto(1),
+    text: "Excelente 👏😀👏😀👏 Chegou no prazo bem embalado e intacto. Amei minha aquisição. Super recomendo 😀. Parabéns a todos envolvidos 👏👏👏👏 gratidão",
+  },
+];
+
 const defaultReviews: Review[] = [
   { name: "Cliente BelaCasa", date: "Mar 2026", rating: 5, text: "Produto de excelente qualidade, exatamente como descrito no site. Acabamento premium e entrega rápida. Recomendo!" },
   { name: "Cliente BelaCasa", date: "Fev 2026", rating: 5, text: "Comprei e amei. Veio bem embalado, sem nenhum defeito. Atendimento da loja foi atencioso, super recomendo." },
@@ -739,13 +772,14 @@ const defaultReviews: Review[] = [
 ];
 
 export const getReviewsForProduct = (productId: number): ProductReviewSet => {
-  if (productId === 118) {
+  if (productId === 118 || productId === 119) {
+    const reviews = productId === 119 ? poolReviews : wapReviews;
     return {
-      reviews: wapReviews,
-      total: wapReviews.length,
-      avg: wapReviews.reduce((sum, review) => sum + review.rating, 0) / wapReviews.length,
+      reviews,
+      total: reviews.length,
+      avg: reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length,
       breakdown: [5, 4, 3, 2, 1].map((stars) => ({
-        stars, count: wapReviews.filter((review) => review.rating === stars).length,
+        stars, count: reviews.filter((review) => review.rating === stars).length,
       })),
     };
   }

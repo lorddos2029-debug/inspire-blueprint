@@ -59,7 +59,20 @@ const BIKE = "/assets/products-bc/bicicleta-spinning/";
 
 const wapPhotos = Array.from({ length: 7 }, (_, i) => "/assets/products-bc/wap-flow-turbo/foto-" + (i + 1) + ".png");
 
+const poolPhotos = Array.from({ length: 9 }, (_, i) => "/assets/products-bc/piscina-mor/foto-" + (i + 1) + ".webp");
+
 export const products: Product[] = [
+  {
+    id: 119,
+    slug: "piscina-redonda-estrutural-pvc-5200-litros-mor",
+    name: "Piscina Redonda Estrutural PVC 5200 Litros 3.05 x 3.05m Mor",
+    price: 89.90,
+    originalPrice: 247.90,
+    image: poolPhotos[0],
+    hoverImage: poolPhotos[1],
+    images: poolPhotos,
+    description: "Piscina redonda estrutural Mor em PVC, com capacidade de 5.200 litros, 3,05 m de diâmetro e 76 cm de altura. Possui estrutura tubular de encaixe, revestimento externo com estampa geométrica e saída para filtro.",
+  },
   {
     id: 118,
     slug: "ventilador-mesa-e-parede-180w-8-pas-50cm-wap-flow-turbo-wv03es",

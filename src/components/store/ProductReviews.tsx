@@ -33,7 +33,7 @@ const ProductReviews = ({ productId = 1 }: ProductReviewsProps) => {
           </h2>
         </div>
 
-        {productId !== 118 && <button
+        {productId !== 118 && productId !== 119 && <button
           type="button"
           onClick={() => setShowForm(!showForm)}
           className="max-w-full inline-flex items-center gap-2 border border-border rounded-md px-3 sm:px-4 py-2 text-sm font-semibold text-foreground hover:bg-secondary transition"

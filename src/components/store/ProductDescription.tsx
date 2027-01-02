@@ -15,6 +15,17 @@ interface ProductSheet {
 }
 
 const productSheets: Record<number, ProductSheet> = {
+  119: {
+    about: "Piscina redonda estrutural Mor em PVC. A estrutura tubular é montada por encaixe e a embalagem informa saída para filtro e conteúdo de uma piscina.",
+    specs: [
+      { label: "Marca", value: "Mor" },
+      { label: "Capacidade", value: "5.200 litros" },
+      { label: "Diâmetro", value: "3,05 m" },
+      { label: "Altura", value: "76 cm" },
+      { label: "Material da lona", value: "PVC" },
+      { label: "Conteúdo da embalagem", value: "1 piscina" },
+    ],
+  },
   118: {
     about: "O botão na base do WAP Flow Turbo WV03ES permite escolher entre os modos Silêncio, Brisa e Turbo. Para direcionar o vento, ajuste a inclinação em até 45°. A oscilação horizontal de até 90° distribui o ar pelo ambiente. A tecnologia Silent Flow ajuda a reduzir o ruído durante o uso.",
     specs: [
@@ -503,7 +514,7 @@ const ProductDescription = ({ productId }: ProductDescriptionProps) => {
         </dl>
       </div>
 
-      {productId !== 118 && <div className="mt-6 w-full min-w-0 max-w-full rounded-lg border border-border bg-secondary/30 p-3 sm:p-4">
+      {productId !== 118 && productId !== 119 && <div className="mt-6 w-full min-w-0 max-w-full rounded-lg border border-border bg-secondary/30 p-3 sm:p-4">
         <p className="text-sm text-muted-foreground leading-relaxed">
           Você tem até <strong className="text-foreground">30 dias para trocar ou devolver</strong> sem
           burocracia. Pedidos processados em até <strong className="text-foreground">24h úteis</strong>,
